@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TatuDB: test version for Windows</title>
+<meta name="description" content="Test version of TatuDB for 64-bit Windows. Not for real data, not for production.">
+<meta name="theme-color" content="#1f6f78">
+<link rel="canonical" href="https://tatudb.org/download.html">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="TatuDB-icon.svg" type="image/svg+xml">
+<style>
+/* Same colors as the first page: they come from the armadillo in the logo */
+:root { --teal: #1f6f78; --deep: #15505a; --shell: #c98b5a; --belly: #e9b98a; --ink: #3b2417; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--deep); }
+body { margin: 0; background: #fff; color: var(--ink); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.015em; line-height: 1.2; margin: 0; text-wrap: balance; }
+p, ul, ol, dl { margin: 0; }
+p + p { margin-top: .5rem; }
+a { color: var(--teal); }
+
+header { background: var(--teal); color: #fff; padding: .75rem 0 .5rem; }
+.home { display: inline-flex; align-items: center; color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+.home:hover span { text-decoration: underline; }
+.logo { display: block; width: 5rem; height: 5rem; margin-left: -.5rem; }
+h1 { font-size: 2rem; margin: .5rem 0 .75rem; }
+.notyet { color: #ffe3c8; font-weight: 600; }
+
+.armor { overflow: hidden; }
+.armor div { margin: 0 -6%; height: 2.25rem; border-bottom: 4px solid var(--ink); border-radius: 0 0 50% 50% / 0 0 100% 100%; position: relative; }
+.armor div + div { margin-top: -1.25rem; }
+.armor div:nth-child(1) { background: var(--teal); z-index: 3; }
+.armor div:nth-child(2) { background: var(--shell); z-index: 2; }
+.armor div:nth-child(3) { background: var(--belly); z-index: 1; }
+
+section { padding: 2.75rem 0 0; }
+main.wrap { padding-bottom: 3.5rem; }
+h2 { font-size: 1.625rem; color: var(--deep); margin-bottom: 1rem; }
+h3 { font-size: 1.125rem; margin-bottom: .25rem; }
+ul { padding-left: 1.2rem; }
+li + li { margin-top: .5rem; }
+li::marker { color: var(--shell); }
+.after { margin-top: 1.5rem; }
+
+.proofs { padding-left: 1.6rem; margin-top: 1.5rem; }
+.proofs li + li { margin-top: 1.5rem; }
+.proofs li::marker { color: var(--deep); font-weight: 800; }
+.found { border-left: 4px solid var(--belly); padding-left: .75rem; }
+.state { display: inline-block; margin-left: .35rem; padding: .1rem .55rem; border-radius: 1rem; font-size: .875rem; letter-spacing: 0; }
+.done { background: #2c6e2f; color: #fff; }
+.running { background: var(--teal); color: #fff; }
+.next { background: #dcecee; color: var(--deep); }
+.waiting { background: #ffe3c8; color: var(--ink); }
+.stopped { background: #9c2f1f; color: #fff; }
+
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--belly); }
+thead th { color: var(--deep); border-bottom: 3px solid var(--shell); }
+th:first-child { width: 5rem; }
+code { font: 600 .95em Consolas, Menlo, monospace; background: #f6ebe0; padding: 0 .3rem; }
+dt { font-weight: 700; }
+dd { margin: 0 0 .8rem; }
+.day { border-left: 4px solid var(--shell); padding: 0 0 1.5rem 1.25rem; }
+.day:last-of-type { padding-bottom: 0; }
+
+footer { background: var(--deep); color: #fff; padding: 1.5rem 0; font-size: .9375rem; }
+footer a { color: #fff; }
+
+@media (min-width: 48rem) {
+  h1 { font-size: 2.5rem; }
+  td:last-child { white-space: nowrap; }
+  section { display: grid; grid-template-columns: 13rem 1fr; column-gap: 2.5rem; padding-top: 3.5rem; }
+  .armor div { height: 3.25rem; }
+  .armor div + div { margin-top: -2rem; }
+}
+header p a { color: #fff; }
+.get { display: inline-block; background: var(--teal); color: #fff; font-weight: 700; font-size: 1.125rem; padding: .8rem 1.4rem; border-radius: .5rem; text-decoration: none; }
+.get:hover, .get:focus { background: var(--deep); }
+.facts { margin-top: 1.5rem; }
+.sha { overflow-wrap: anywhere; font: .875rem/1.8 Consolas, Menlo, monospace; }
+ol.steps { padding-left: 1.6rem; }
+.steps li + li { margin-top: 1.5rem; }
+.steps li::marker { color: var(--deep); font-weight: 800; }
+pre { margin: .5rem 0; padding: .7rem .9rem; background: #f6ebe0; border-left: 4px solid var(--shell); font: .95rem/1.5 Consolas, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 48rem) { .facts { display: grid; grid-template-columns: 7rem 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="home" href="./" aria-label="TatuDB, first page"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<rect x="6" y="6" width="244" height="244" rx="52" fill="#1f6f78"/>
+<g transform="translate(14 8) scale(.92)">
+<ellipse cx="132" cy="220" rx="92" ry="11" fill="#15505a"/>
+<!-- tail -->
+<path d="M206 178 q38 -2 34 -40 q-2 -10 -9 -7 q2 28 -30 28z" fill="#c98b5a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"/>
+<path d="M223 172 l-7 -13 M235 156 l-12 -6" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- feet -->
+<g fill="#e9b98a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M96 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/><path d="M168 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/></g>
+<path d="M95 221v-7M105 221v-7M167 221v-7M177 221v-7" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- body: a database whose disks are the armor -->
+<g stroke="#3b2417" stroke-width="6">
+<path d="M80 66 v122 a66 24 0 0 0 132 0 v-122z" fill="#c98b5a"/>
+<path d="M80 96 a66 24 0 0 0 132 0 M80 127 a66 24 0 0 0 132 0 M80 158 a66 24 0 0 0 132 0" fill="none"/>
+<ellipse cx="146" cy="66" rx="66" ry="24" fill="#e2ab79"/></g>
+<g stroke="#a56c40" stroke-width="4" stroke-linecap="round" fill="none"><path d="M112 128v12M134 134v12M158 134v12M182 128v12M112 159v12M134 165v12M158 165v12M182 159v12M134 103v12M158 103v12M182 97v12"/></g>
+<circle cx="196" cy="177" r="5" fill="#9be564" stroke="#3b2417" stroke-width="3"/>
+<!-- ears -->
+<g stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M56 88 q-16 -40 4 -46 q18 2 16 42z" fill="#e9b98a"/><path d="M84 82 q-4 -42 16 -44 q18 8 2 50z" fill="#e9b98a"/></g>
+<!-- head -->
+<path d="M112 108 q0 -34 -36 -32 q-34 2 -40 34 q-4 18 -22 26 q-7 5 -3 12 q4 6 14 5 q30 6 58 -2 q29 -10 29 -43z" fill="#e9b98a" stroke="#3b2417" stroke-width="6" stroke-linejoin="round"/>
+<ellipse cx="14" cy="142" rx="8" ry="7" fill="#3b2417"/>
+<!-- glasses -->
+<g fill="#fff" stroke="#3b2417" stroke-width="5"><circle cx="58" cy="106" r="15"/><circle cx="91" cy="104" r="15"/></g>
+<path d="M73 104 q2 -4 4 0" stroke="#3b2417" stroke-width="5" fill="none"/>
+<circle cx="54" cy="109" r="5.5" fill="#3b2417"/><circle cx="87" cy="107" r="5.5" fill="#3b2417"/>
+<!-- grin -->
+<path d="M36 141 q24 10 46 -8" fill="none" stroke="#3b2417" stroke-width="5" stroke-linecap="round"/>
+<path d="M58 143 l1 9 8 -2 -1 -9z" fill="#fff" stroke="#3b2417" stroke-width="3" stroke-linejoin="round"/>
+</g>
+</svg><span>TatuDB</span></a>
+    <h1>Test version for Windows</h1>
+    <p class="notyet">Test version. Not for real data, not for production.</p>
+    <p>This is not version 1.0. <a href="status.html">See what is tested and what is not</a>.</p>
+  </div>
+</header>
+<div class="armor" aria-hidden="true"><div></div><div></div><div></div></div>
+
+<main class="wrap">
+
+<section>
+  <h2>Download</h2>
+  <div>
+    <p><a class="get" href="download/TatuDB_test_38dae37_win64.zip">Download for Windows, 5.4 MB</a></p>
+    <dl class="facts">
+      <dt>Version</dt><dd>0.3.0 (38dae37)</dd>
+      <dt>Date</dt><dd>26 December 2026</dd>
+      <dt>System</dt><dd>Windows, 64 bit</dd>
+      <dt>File</dt><dd class="sha">TatuDB_test_38dae37_win64.zip</dd>
+      <dt>SHA-256</dt><dd class="sha">cb887c3a68cf5d7a40b0330ce79c9f62d33972c8431c0c300cbfe104b9d1082e</dd>
+      <dt>VirusTotal</dt><dd>The zip: <a href="https://www.virustotal.com/gui/file/cb887c3a68cf5d7a40b0330ce79c9f62d33972c8431c0c300cbfe104b9d1082e">0 warnings from 66 engines</a>. The tatu.exe inside: <a href="https://www.virustotal.com/gui/file/9c7987e0d41dea93b1bc01422f642be8424171cc0ede1f1fe9e7961f3866dc11">1 warning from 69 engines (Trapmine, “suspicious.low.ml.score”)</a>.</dd>
+    </dl>
+    <p>To compare the SHA-256 on your computer:</p>
+    <pre>certutil -hashfile TatuDB_test_38dae37_win64.zip SHA256</pre>
+  </div>
+</section>
+
+<section>
+  <h2>In the zip</h2>
+  <dl>
+    <dt>tatu.exe</dt><dd>The program. Nothing is installed.</dd>
+    <dt>Chinook.tat and Chinook.tat.log</dt><dd>The well known sample database Chinook, already loaded. The two files belong together. Files with the older ending .tatu go on working.</dd>
+    <dt>README.txt</dt><dd>All commands and options.</dd>
+    <dt>LICENSE.txt</dt><dd>The licence of TatuDB, the Mozilla Public License 2.0.</dd>
+    <dt>LICENCES.txt</dt><dd>The licences of the libraries inside the program, and of Chinook.</dd>
+  </dl>
+</section>
+
+<section>
+  <h2>First three steps</h2>
+  <div>
+    <p>Unzip into a folder of its own, and open a command window (cmd) there.</p>
+    <ol class="steps after">
+      <li>
+        <h3>Make a login</h3>
+        <p>You choose the password. It is asked.</p>
+        <pre>tatu login Chinook.tat sa</pre>
+      </li>
+      <li>
+        <h3>Start it</h3>
+        <p>14330 is an example, any free port works. The window stays open while the database runs. Other computers in your network can reach it too, if the Windows firewall allows it.</p>
+        <pre>tatu Chinook.tat 14330</pre>
+      </li>
+      <li>
+        <h3>Connect</h3>
+        <p>With <a href="query.html">Tatu Query</a>, SQL Server Management Studio, sqlcmd or your own program. Use a SQL Server login, not a Windows login, and turn on “Trust server certificate”.</p>
+        <pre>Server:    localhost,14330
+Login:     sa
+Database:  Chinook</pre>
+        <p>A first query:</p>
+        <pre>SELECT * FROM Artist ORDER BY Name</pre>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2>Good to know</h2>
+  <ul>
+    <li>Windows may warn about an unknown program, because the exe is not signed yet.</li>
+    <li>Do not keep the only copy of any data in it.</li>
+    <li>Only one connection can write at a time in a database. Readers do not wait.</li>
+    <li>SNAPSHOT keeps one moment for each statement, not for the whole transaction.</li>
+    <li>DBCC CHECKDB does nothing yet. Use “tatu check”. It needs much memory for very large files, about 29 GB for a file of 76 GB.</li>
+    <li>Known faults, already corrected for the next version:
+      <ul>
+        <li>A foreign key or a trigger that is created at the same moment as another connection changes rows can miss these changes. So rows without a parent can stay.</li>
+        <li>Writers stop after about 1 GB of changes when many short readers run without a pause, or when a client asks for a very large result and does not read it.</li>
+        <li>After a failed write of the disk, followed by a power cut, a confirmed transaction can be lost, or the database may refuse to open.</li>
+        <li>A SELECT with NEXT VALUE FOR can wait without an end when more than 1 GB of changes are in memory. This is very rare.</li>
+      </ul>
+    </li>
+    <li>If you have the version of 25 December (011551d), please change to this one. There, UPDATE TOP (n) changed every row when the same UPDATE set and read a variable.</li>
+    <li>Error 40000 means that TatuDB does not have this function yet.</li>
+    <li>TatuDB is free forever. This is a test version, and it comes without any warranty. The source is not public yet. It will be published when we reach version 1.0.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="./">Back to the first page</a></p>
+    <p>TatuDB is an independent project, not affiliated with Microsoft. SQL Server is a trademark of Microsoft.</p>
+  </div>
+</footer>
+
+</body>
+</html>

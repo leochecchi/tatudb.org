@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TatuDB: status and compatibility</title>
+<meta name="description" content="What was tested in TatuDB, what works, what does not, and the way to version 1.0.">
+<meta name="theme-color" content="#1f6f78">
+<link rel="canonical" href="https://tatudb.org/status.html">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="TatuDB-icon.svg" type="image/svg+xml">
+<style>
+/* Same colors as the first page: they come from the armadillo in the logo */
+:root { --teal: #1f6f78; --deep: #15505a; --shell: #c98b5a; --belly: #e9b98a; --ink: #3b2417; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--deep); }
+body { margin: 0; background: #fff; color: var(--ink); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.015em; line-height: 1.2; margin: 0; text-wrap: balance; }
+p, ul, ol, dl { margin: 0; }
+p + p { margin-top: .5rem; }
+a { color: var(--teal); }
+
+header { background: var(--teal); color: #fff; padding: .75rem 0 .5rem; }
+.home { display: inline-flex; align-items: center; color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+.home:hover span { text-decoration: underline; }
+.logo { display: block; width: 5rem; height: 5rem; margin-left: -.5rem; }
+h1 { font-size: 2rem; margin: .5rem 0 .75rem; }
+.notyet { color: #ffe3c8; font-weight: 600; }
+
+.armor { overflow: hidden; }
+.armor div { margin: 0 -6%; height: 2.25rem; border-bottom: 4px solid var(--ink); border-radius: 0 0 50% 50% / 0 0 100% 100%; position: relative; }
+.armor div + div { margin-top: -1.25rem; }
+.armor div:nth-child(1) { background: var(--teal); z-index: 3; }
+.armor div:nth-child(2) { background: var(--shell); z-index: 2; }
+.armor div:nth-child(3) { background: var(--belly); z-index: 1; }
+
+section { padding: 2.75rem 0 0; }
+main.wrap { padding-bottom: 3.5rem; }
+h2 { font-size: 1.625rem; color: var(--deep); margin-bottom: 1rem; }
+h3 { font-size: 1.125rem; margin-bottom: .25rem; }
+ul { padding-left: 1.2rem; }
+li + li { margin-top: .5rem; }
+li::marker { color: var(--shell); }
+.after { margin-top: 1.5rem; }
+
+.proofs { padding-left: 1.6rem; margin-top: 1.5rem; }
+.proofs li + li { margin-top: 1.5rem; }
+.proofs li::marker { color: var(--deep); font-weight: 800; }
+.found { border-left: 4px solid var(--belly); padding-left: .75rem; }
+.state { display: inline-block; margin-left: .35rem; padding: .1rem .55rem; border-radius: 1rem; font-size: .875rem; letter-spacing: 0; }
+.done { background: #2c6e2f; color: #fff; }
+.running { background: var(--teal); color: #fff; }
+.next { background: #dcecee; color: var(--deep); }
+.waiting { background: #ffe3c8; color: var(--ink); }
+.stopped { background: #9c2f1f; color: #fff; }
+
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--belly); }
+thead th { color: var(--deep); border-bottom: 3px solid var(--shell); }
+th:first-child { width: 5rem; }
+code { font: 600 .95em Consolas, Menlo, monospace; background: #f6ebe0; padding: 0 .3rem; }
+dt { font-weight: 700; }
+dd { margin: 0 0 .8rem; }
+.day { border-left: 4px solid var(--shell); padding: 0 0 1.5rem 1.25rem; }
+.day:last-of-type { padding-bottom: 0; }
+
+footer { background: var(--deep); color: #fff; padding: 1.5rem 0; font-size: .9375rem; }
+footer a { color: #fff; }
+
+@media (min-width: 48rem) {
+  h1 { font-size: 2.5rem; }
+  td:last-child { white-space: nowrap; }
+  section { display: grid; grid-template-columns: 13rem 1fr; column-gap: 2.5rem; padding-top: 3.5rem; }
+  .armor div { height: 3.25rem; }
+  .armor div + div { margin-top: -2rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="home" href="./" aria-label="TatuDB, first page"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<rect x="6" y="6" width="244" height="244" rx="52" fill="#1f6f78"/>
+<g transform="translate(14 8) scale(.92)">
+<ellipse cx="132" cy="220" rx="92" ry="11" fill="#15505a"/>
+<!-- tail -->
+<path d="M206 178 q38 -2 34 -40 q-2 -10 -9 -7 q2 28 -30 28z" fill="#c98b5a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"/>
+<path d="M223 172 l-7 -13 M235 156 l-12 -6" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- feet -->
+<g fill="#e9b98a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M96 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/><path d="M168 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/></g>
+<path d="M95 221v-7M105 221v-7M167 221v-7M177 221v-7" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- body: a database whose disks are the armor -->
+<g stroke="#3b2417" stroke-width="6">
+<path d="M80 66 v122 a66 24 0 0 0 132 0 v-122z" fill="#c98b5a"/>
+<path d="M80 96 a66 24 0 0 0 132 0 M80 127 a66 24 0 0 0 132 0 M80 158 a66 24 0 0 0 132 0" fill="none"/>
+<ellipse cx="146" cy="66" rx="66" ry="24" fill="#e2ab79"/></g>
+<g stroke="#a56c40" stroke-width="4" stroke-linecap="round" fill="none"><path d="M112 128v12M134 134v12M158 134v12M182 128v12M112 159v12M134 165v12M158 165v12M182 159v12M134 103v12M158 103v12M182 97v12"/></g>
+<circle cx="196" cy="177" r="5" fill="#9be564" stroke="#3b2417" stroke-width="3"/>
+<!-- ears -->
+<g stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M56 88 q-16 -40 4 -46 q18 2 16 42z" fill="#e9b98a"/><path d="M84 82 q-4 -42 16 -44 q18 8 2 50z" fill="#e9b98a"/></g>
+<!-- head -->
+<path d="M112 108 q0 -34 -36 -32 q-34 2 -40 34 q-4 18 -22 26 q-7 5 -3 12 q4 6 14 5 q30 6 58 -2 q29 -10 29 -43z" fill="#e9b98a" stroke="#3b2417" stroke-width="6" stroke-linejoin="round"/>
+<ellipse cx="14" cy="142" rx="8" ry="7" fill="#3b2417"/>
+<!-- glasses -->
+<g fill="#fff" stroke="#3b2417" stroke-width="5"><circle cx="58" cy="106" r="15"/><circle cx="91" cy="104" r="15"/></g>
+<path d="M73 104 q2 -4 4 0" stroke="#3b2417" stroke-width="5" fill="none"/>
+<circle cx="54" cy="109" r="5.5" fill="#3b2417"/><circle cx="87" cy="107" r="5.5" fill="#3b2417"/>
+<!-- grin -->
+<path d="M36 141 q24 10 46 -8" fill="none" stroke="#3b2417" stroke-width="5" stroke-linecap="round"/>
+<path d="M58 143 l1 9 8 -2 -1 -9z" fill="#fff" stroke="#3b2417" stroke-width="3" stroke-linejoin="round"/>
+</g>
+</svg><span>TatuDB</span></a>
+    <h1>Status and compatibility</h1>
+    <p class="notyet">TatuDB is young. Do not use it for production data yet. The <a href="download.html" style="color:inherit">test version for Windows</a> is only for tests.</p>
+    <p>Last change of the facts on this page: 26 December 2026</p>
+  </div>
+</header>
+<div class="armor" aria-hidden="true"><div></div><div></div><div></div></div>
+
+<main class="wrap">
+
+<section>
+  <h2>The six proofs</h2>
+  <div>
+    <p>Version 1.0 comes only when TatuDB has passed six proofs. Until then it is not for production data.</p>
+    <ol class="proofs">
+      <li>
+        <h3>Time <span class="state running">Running</span></h3>
+        <p>Several days without a stop under load, with kills in between and a check of the whole file after each.</p>
+        <p class="found">Running since 25 December, 15:20, for 72 hours. A first try was stopped after 1.2 million transactions and 2 kills. Nothing was lost, but the server kept too much free memory. That is corrected, so the time began again from zero.</p>
+      </li>
+      <li>
+        <h3>Size <span class="state done">Done</span></h3>
+        <p>A database of 50 to 100 GB.</p>
+        <p class="found">One file of 76 GB. Every row was right after the load, after changes and after a kill. Then the whole file was checked, with less than 1 GB of memory: 416,500,000 rows and the same number of index entries, no problem found. This proof is repeated when TatuDB gets one writer per table.</p>
+      </li>
+      <li>
+        <h3>Power <span class="state running">Started</span></h3>
+        <p>The plug of a real machine is pulled while it writes.</p>
+        <p class="found">6 real power cuts so far. The plug of a Windows 10 computer was pulled while six connections wrote over the network. 26,503 transactions were confirmed, and none was lost. All sums were right, and the server came back by itself each time. About 20 cuts are planned when TatuDB has one writer per table, so this proof is not complete.</p>
+      </li>
+      <li>
+        <h3>Backup <span class="state done">Done</span></h3>
+        <p>A backup during heavy writes, started on another machine, every row compared.</p>
+        <p class="found">Twelve copies were made while eight programs wrote. A second computer with Windows checked and started each one. Every row count and every checksum was the same.</p>
+      </li>
+      <li>
+        <h3>Upgrade <span class="state done">Done</span></h3>
+        <p>A file of an older version opens in the new one without the loss of a row.</p>
+        <p class="found">Databases of all older versions since 23 December were opened, read, changed and checked by the newest one, also after the old program was killed while it wrote. No row was lost. Files of the first day, 23 December, need the setting <code>TATU_CUTLOG=1</code> to open, and the error message says so. This proof is repeated before every release of a new file format.</p>
+      </li>
+      <li>
+        <h3>Security <span class="state done">Done</span></h3>
+        <p>A hard test of the login and of the network protocol, with wrong and hostile packets.</p>
+        <p class="found">Done on Linux and Windows, with silent connections, damaged packets and wrong logins, and normal clients in between. There was no crash, every normal client was served, and the memory came back. One hole was found on the way and closed: a client that sent one byte per second could keep a login open forever.</p>
+      </li>
+    </ol>
+    <p class="after">After the proofs, a real application runs on TatuDB for some weeks, with SQL Server still beside it.</p>
+    <p>The test scripts of the open source project Babelfish also run on SQL Server and on TatuDB, and the answers are compared. Every difference is looked at.</p>
+    <p><a href="tests.html">How TatuDB is tested</a>: what was done with each program, library and driver.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Clients by TDS version</h2>
+  <div>
+    <table>
+      <thead><tr><th scope="col">TDS</th><th scope="col">Clients of</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">8.0</th><td>SQL Server 2022 and later, encryption “strict”</td><td>Works</td></tr>
+        <tr><th scope="row">7.4</th><td>SQL Server 2012 to 2025. The oldest is SQL Server Native Client 11</td><td>Works</td></tr>
+        <tr><th scope="row">7.3</th><td>SQL Server 2008</td><td>Works</td></tr>
+        <tr><th scope="row">7.2</th><td>SQL Server 2005</td><td>Works</td></tr>
+        <tr><th scope="row">7.1</th><td>SQL Server 2000</td><td>Works</td></tr>
+        <tr><th scope="row">7.0 and older</th><td>SQL Server 7</td><td>Refused</td></tr>
+      </tbody>
+    </table>
+    <p>The old Query Analyzer of SQL Server 2000 connects.</p>
+    <p>Every client needs TLS 1.2, because every connection is encrypted.</p>
+    <p>Tested with real drivers: ODBC Driver 18, MSOLEDBSQL 19, SQL Server Native Client 11, SQLOLEDB and the ODBC driver “SQL Server” of Windows, SqlClient of .NET, JDBC, pymssql, tiberius (Rust) and go-mssqldb.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Tools tested</h2>
+  <div>
+    <dl>
+      <dt><a href="query.html">Tatu Query</a></dt><dd>The official query tool of TatuDB. Works. It will come inside the TatuDB download.</dd>
+      <dt>sqlcmd and bcp</dt><dd>Work.</dd>
+      <dt>SQL Server Management Studio</dt><dd>Connects and shows the objects, and its generated scripts run. Not every window was tested.</dd>
+      <dt>Import and Export Data wizard (the old one)</dt><dd>Works with SQL Server Native Client 11. It failed with another provider.</dd>
+      <dt>Drivers</dt><dd>ODBC, OLE DB, JDBC, SqlClient, pymssql, tiberius (Rust) and go-mssqldb work.</dd>
+      <dt>SMO, dacpac and bacpac (DacFx)</dt><dd>Work on the sample databases Northwind and pubs.</dd>
+      <dt>Admin scripts</dt><dd>sp_WhoIsActive, the maintenance scripts of Ola Hallengren (without the jobs), sp_Blitz, sp_BlitzFirst, sp_BlitzIndex, sp_BlitzCache and sp_BlitzWho run. sp_BlitzLock and sp_BlitzBackups do not.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h2>Applications tested</h2>
+  <div>
+    <p>None of them was changed for TatuDB.</p>
+    <dl class="after">
+      <dt>Entity Framework Core 10</dt><dd>Makes, deletes and makes again its database, reads and writes. Of its own 47,438 tests for SQL Server, 46,758 pass, 311 fail and 369 are skipped. 164 of the failures are about geography and geometry, which TatuDB does not have.</dd>
+      <dt>Django with mssql-django</dt><dd>Its own tests for schema, migrations and introspection pass (1053 of 1053). In all its tests together: 4 errors in 6,215 tests. Django itself skips 706 of them or expects them to fail.</dd>
+      <dt>SQLAlchemy</dt><dd>Of its own tests, 24,302 pass and 32 fail.</dd>
+      <dt>Umbraco 17 and Orchard Core 3</dt><dd>Install themselves and work in all tests.</dd>
+      <dt>Keycloak and Metabase</dt><dd>Install themselves and work.</dd>
+      <dt>Gitea, nopCommerce and HammerDB</dt><dd>Work.</dd>
+      <dt>Libraries</dt><dd>Hangfire, Quartz.NET, DbUp, Sequelize, Prisma, Dapper, the distributed cache of Microsoft, TypeORM, Knex and Serilog work. Of the own tests of Dapper that run, 995 of 997 pass. Of those of linq2db, 15,324 pass, 137 fail and 455 are skipped.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h2>What it does not do</h2>
+  <div>
+    <ul>
+      <li>Queries over several database files. The own database, master and tempdb can be mixed in one query.</li>
+      <li>Clustering, replication, and more than one writer at a time. Readers do not wait for the writer.</li>
+      <li>SNAPSHOT with one frozen moment for the whole transaction. Every statement reads committed rows without waiting, but a later statement can see newer rows. The frozen moment comes later.</li>
+      <li>Reading a .BAK, .MDF or .LDF of SQL Server. Data comes in with bcp, bacpac, scripts or a data tool.</li>
+      <li>Windows logins. There are only logins with name and password.</li>
+      <li>Full-text catalogs, CLR assemblies, linked servers, SQL Agent jobs, Service Broker, extended events, partitions and certificates.</li>
+      <li>hierarchyid, geometry and geography.</li>
+      <li>More than one collation for storage: Latin1, case-insensitive, accent-sensitive. nvarchar keeps all Unicode characters, and COLLATE in comparisons works for case, accents and binary.</li>
+      <li>Making the database file smaller. Free space is used again, but the file keeps its size.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>History of the versions</h2>
+  <div>
+    <div class="day">
+      <h3>23 December 2026</h3>
+      <ul>
+        <li>The storage prototype works, 18:01</li>
+        <li>SQL and the network protocol: sqlcmd and bcp work, 19:14</li>
+        <li>Indexes, ALTER TABLE, temporary tables</li>
+      </ul>
+    </div>
+    <div class="day">
+      <h3>24 December</h3>
+      <ul>
+        <li>Procedures, functions and views, just after midnight</li>
+        <li>Foreign keys, triggers, cursors, JSON</li>
+        <li>Logins, permissions</li>
+        <li>The first real applications run: Gitea, nopCommerce</li>
+        <li>BACKUP DATABASE</li>
+      </ul>
+    </div>
+    <div class="day">
+      <h3>25 December</h3>
+      <ul>
+        <li>One file, one process, one port: CREATE DATABASE</li>
+        <li>The xml type</li>
+        <li>Real master and tempdb. The best known admin scripts run</li>
+        <li>tempdb in a file of its own</li>
+        <li>OR over several columns uses the indexes. FOR XML AUTO and FOR JSON AUTO with several tables. Cursors as output parameters</li>
+      </ul>
+    </div>
+    <div class="day">
+      <h3>26 December</h3>
+      <ul>
+        <li>Triggers ON DATABASE for CREATE, ALTER and DROP, with EVENTDATA(). Own messages with sp_addmessage. DBCC INPUTBUFFER, sys.dm_exec_requests and sp_WhoIsActive show what runs and who waits</li>
+        <li>Rows without ORDER BY come in the order of SQL Server for DISTINCT, GROUP BY, UNION, window functions and small joins</li>
+        <li>CREATE DEFAULT, CREATE RULE, sp_bindefault and sp_bindrule. READTEXT, WRITETEXT, UPDATETEXT and TEXTPTR. GROUP BY ALL</li>
+        <li>Server cursors on procedures and joins. sp_describe_first_result_set for procedures, and sp_describe_undeclared_parameters with the types of SQL Server</li>
+        <li>The fixed roles of a database, from db_owner and db_datareader to db_denydatawriter</li>
+        <li>The system views of SQL Server 2000, such as sysconstraints and sysmembers. The old login procedures, such as sp_addlogin and sp_password. A client can change its password at login</li>
+        <li>One port for all databases of a folder: a client that asks for another database of the folder is sent to it. Older clients get the port in the text of the error</li>
+        <li>A client whose connection was cut gets its session back. Large joins without room in memory run in parts. The login that makes a database can log in to it</li>
+        <li>SET STATISTICS IO and TIME. sp_rename and ALTER SCHEMA TRANSFER for views, procedures, functions and more. TOP, and tables up to 20,000 rows, come in the order of the clustered key when there is no ORDER BY</li>
+        <li>DBCC CHECKDB, CHECKTABLE, CHECKALLOC and CHECKCATALOG check the database while it runs. 18 kinds of damage were made on purpose, and all were found. tatu check needs less than 1 GB of memory for a file of 76 GB</li>
+        <li>The file has a format number. A file of a newer format is refused with a clear message, and it is not touched</li>
+      </ul>
+    </div>
+    <p class="after">The <a href="download.html">test version for Windows</a> does not have the last two entries yet.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="./">Back to the first page</a></p>
+    <p>TatuDB is an independent project, not affiliated with Microsoft. SQL Server is a trademark of Microsoft.</p>
+  </div>
+</footer>
+
+</body>
+</html>

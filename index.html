@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TatuDB: one binary, one file, one database</title>
+<meta name="description" content="TatuDB is a relational database engine written from scratch in Rust. It speaks TDS and T-SQL, so programs made for SQL Server connect to it with the drivers they already have.">
+<meta name="theme-color" content="#1f6f78">
+<link rel="canonical" href="https://tatudb.org/">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="TatuDB-icon.svg" type="image/svg+xml">
+<style>
+/* Colors come from the armadillo in the logo */
+:root {
+  --teal: #1f6f78;
+  --deep: #15505a;
+  --shell: #c98b5a;
+  --belly: #e9b98a;
+  --ink: #3b2417;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--deep); }
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.015em; line-height: 1.2; margin: 0; text-wrap: balance; }
+p, ul, dl { margin: 0; }
+p + p { margin-top: 1rem; }
+
+/* Top: same teal as the logo, so the armadillo stands on the page */
+header { background: var(--teal); color: #fff; text-align: center; padding: 1.25rem 0 .75rem; }
+.logo { display: block; width: 15rem; height: 15rem; margin: 0 auto; }
+.name { font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+h1 { font-size: 2.125rem; margin: .5rem 0 1rem; }
+h1 span { display: block; }
+.lead { max-width: 40rem; margin: 0 auto; font-size: 1.1875rem; }
+.notyet { max-width: 40rem; margin: 1rem auto 0; color: #ffe3c8; font-weight: 600; }
+.notyet a { color: inherit; }
+.get { display: inline-block; margin-top: 1.25rem; background: #fff; color: var(--deep); font-weight: 700; padding: .7rem 1.3rem; border-radius: .5rem; text-decoration: none; }
+.get:hover, .get:focus { background: #ffe3c8; }
+.source { margin-top: .9rem; font-size: 1rem; }
+
+/* The armor: curved plates under the header, like the disks of the logo */
+.armor { overflow: hidden; }
+.armor div { margin: 0 -6%; height: 2.25rem; border-bottom: 4px solid var(--ink); border-radius: 0 0 50% 50% / 0 0 100% 100%; position: relative; }
+.armor div + div { margin-top: -1.25rem; }
+.armor div:nth-child(1) { background: var(--teal); z-index: 3; }
+.armor div:nth-child(2) { background: var(--shell); z-index: 2; }
+.armor div:nth-child(3) { background: var(--belly); z-index: 1; }
+
+section { padding: 2.75rem 0 0; }
+main.wrap { padding-bottom: 3.5rem; }
+h2 { font-size: 1.625rem; color: var(--deep); margin-bottom: 1rem; }
+h3 { font-size: 1.125rem; margin-bottom: .25rem; }
+.item + .item { margin-top: 1.5rem; }
+.aside { color: var(--deep); font-style: italic; }
+ul { padding-left: 1.2rem; }
+.rules { margin-top: 1rem; }
+li + li { margin-top: .4rem; }
+li::marker { color: var(--shell); }
+dt { font-weight: 600; }
+dd { margin: 0 0 .6rem; }
+.day { border-left: 4px solid var(--shell); padding: 0 0 1.75rem 1.25rem; }
+.day:last-of-type { padding-bottom: 0; }
+main a { color: var(--teal); }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--shell); margin: 1rem 0; }
+.credit { margin-top: 1.75rem; }
+
+footer { background: var(--deep); color: #fff; padding: 1.5rem 0; font-size: .9375rem; }
+
+@media (min-width: 48rem) {
+  .logo { width: 17rem; height: 17rem; }
+  h1 { font-size: 2.75rem; }
+  h1 span { display: inline; }
+  section { display: grid; grid-template-columns: 13rem 1fr; column-gap: 2.5rem; padding-top: 3.5rem; }
+  dl { display: grid; grid-template-columns: 9rem 1fr; }
+  .armor div { height: 3.25rem; }
+  .armor div + div { margin-top: -2rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <svg class="logo" role="img" aria-label="TatuDB logo: a grinning armadillo with glasses, whose armor is a stack of database disks" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<rect x="6" y="6" width="244" height="244" rx="52" fill="#1f6f78"/>
+<g transform="translate(14 8) scale(.92)">
+<ellipse cx="132" cy="220" rx="92" ry="11" fill="#15505a"/>
+<!-- tail -->
+<path d="M206 178 q38 -2 34 -40 q-2 -10 -9 -7 q2 28 -30 28z" fill="#c98b5a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"/>
+<path d="M223 172 l-7 -13 M235 156 l-12 -6" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- feet -->
+<g fill="#e9b98a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M96 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/><path d="M168 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/></g>
+<path d="M95 221v-7M105 221v-7M167 221v-7M177 221v-7" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- body: a database whose disks are the armor -->
+<g stroke="#3b2417" stroke-width="6">
+<path d="M80 66 v122 a66 24 0 0 0 132 0 v-122z" fill="#c98b5a"/>
+<path d="M80 96 a66 24 0 0 0 132 0 M80 127 a66 24 0 0 0 132 0 M80 158 a66 24 0 0 0 132 0" fill="none"/>
+<ellipse cx="146" cy="66" rx="66" ry="24" fill="#e2ab79"/></g>
+<g stroke="#a56c40" stroke-width="4" stroke-linecap="round" fill="none"><path d="M112 128v12M134 134v12M158 134v12M182 128v12M112 159v12M134 165v12M158 165v12M182 159v12M134 103v12M158 103v12M182 97v12"/></g>
+<circle cx="196" cy="177" r="5" fill="#9be564" stroke="#3b2417" stroke-width="3"/>
+<!-- ears -->
+<g stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M56 88 q-16 -40 4 -46 q18 2 16 42z" fill="#e9b98a"/><path d="M84 82 q-4 -42 16 -44 q18 8 2 50z" fill="#e9b98a"/></g>
+<!-- head -->
+<path d="M112 108 q0 -34 -36 -32 q-34 2 -40 34 q-4 18 -22 26 q-7 5 -3 12 q4 6 14 5 q30 6 58 -2 q29 -10 29 -43z" fill="#e9b98a" stroke="#3b2417" stroke-width="6" stroke-linejoin="round"/>
+<ellipse cx="14" cy="142" rx="8" ry="7" fill="#3b2417"/>
+<!-- glasses -->
+<g fill="#fff" stroke="#3b2417" stroke-width="5"><circle cx="58" cy="106" r="15"/><circle cx="91" cy="104" r="15"/></g>
+<path d="M73 104 q2 -4 4 0" stroke="#3b2417" stroke-width="5" fill="none"/>
+<circle cx="54" cy="109" r="5.5" fill="#3b2417"/><circle cx="87" cy="107" r="5.5" fill="#3b2417"/>
+<!-- grin -->
+<path d="M36 141 q24 10 46 -8" fill="none" stroke="#3b2417" stroke-width="5" stroke-linecap="round"/>
+<path d="M58 143 l1 9 8 -2 -1 -9z" fill="#fff" stroke="#3b2417" stroke-width="3" stroke-linejoin="round"/>
+</g>
+</svg>
+    <p class="name">TatuDB</p>
+    <h1><span>One binary.</span> <span>One file.</span> <span>One database.</span></h1>
+    <p class="lead">A relational database engine written from scratch in Rust. Programs made for SQL Server connect to it with the drivers they already have.<br><strong>Free forever.</strong></p>
+    <p class="notyet">Young and in active development. Not for production data yet. <a href="status.html">Details</a></p>
+    <p><a class="get" href="download.html">Download the test version</a></p>
+    <p class="source">The complete sources will be shared once we reach version 1.0.</p>
+  </div>
+</header>
+<div class="armor" aria-hidden="true"><div></div><div></div><div></div></div>
+
+<main class="wrap">
+
+<section>
+  <h2>What it is</h2>
+  <div>
+    <p>TatuDB speaks TDS, the network protocol of SQL Server, and T-SQL, its language. That is why programs made for SQL Server can connect to it without new drivers.</p>
+    <p>It is one executable plus one database file. Copy both to another machine, and it runs. Windows and Linux.</p>
+    <p class="aside">“Tatu” is Portuguese for armadillo. Ours wears a database as armor.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Features</h2>
+  <div>
+    <div class="item">
+      <h3>The T-SQL you already use</h3>
+      <dl>
+        <dt>Data</dt><dd>Tables, indexes, views, sequences, computed columns, foreign keys</dd>
+        <dt>Code</dt><dd>Stored procedures, functions, triggers, cursors</dd>
+        <dt>Queries</dt><dd>MERGE, window functions, CTEs, JSON, xml</dd>
+        <dt>Safety</dt><dd>Transactions, savepoints, permissions</dd>
+      </dl>
+    </div>
+    <div class="item">
+      <h3>Its own storage engine</h3>
+      <p>16 KB compressed pages, copy-on-write transactions and a redo log. Snapshots let readers work without waiting for writers. After a crash, it recovers.</p>
+    </div>
+    <div class="item">
+      <h3>One file, one process, one port</h3>
+      <p>CREATE DATABASE makes a new file and starts its own process. Logins and master live in the database file.</p>
+      <p>tempdb is kept apart from your data, and it is always empty when the server starts. The temporary tables of each session stay in memory, and use a temporary file only when they grow.</p>
+    </div>
+    <div class="item">
+      <h3>Encrypted connections</h3>
+      <p>TLS between the client and the engine.</p>
+    </div>
+    <div class="item">
+      <h3>Works with the usual tools</h3>
+      <p>sqlcmd, bcp, SSMS, ODBC, OLE DB, .NET (SqlClient, EF Core) and Python.</p>
+    </div>
+    <div class="item">
+      <h3>Tested the hard way</h3>
+      <p>We kill it and simulate power cuts, thousands of times, and we compare its answers with those of SQL Server. <a href="tests.html">How TatuDB is tested</a></p>
+      <p class="aside">No armadillos were harmed. The process was.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Tatu Query, its query tool</h2>
+  <div>
+    <p>Tatu Query is the official query tool of TatuDB, and it works with SQL Server too. One binary with nothing to install: a toolbar, a SQL editor and the results below it, all on one screen.</p>
+    <p>It is a tribute to the old Query Analyzer, and it comes from the tool leochecchi uses every day at work. It is being prepared, and it will come inside the TatuDB download.</p>
+    <a class="shot" href="query.html"><img src="img/tatuquery_result.png" width="1282" height="801" loading="lazy" alt="Tatu Query with a SQL query in the editor and its rows in the grid below"></a>
+    <p><a href="query.html">Why this tool, and its story</a></p>
+  </div>
+</section>
+
+<section>
+  <h2>Goals</h2>
+  <ul>
+    <li><strong>Speed</strong> on data access comes first.</li>
+    <li><strong>Functional compatibility.</strong> Existing applications should just work.</li>
+    <li><strong>Portable.</strong> Copy it and run it.</li>
+    <li><strong>Simple.</strong> No big-enterprise features, one collation, nothing to install.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Free forever</h2>
+  <div>
+    <p>TatuDB is free, and it will stay free. Its licence is the Mozilla Public License 2.0. The source is not public yet. It will be published when we reach version 1.0.</p>
+    <ul class="rules">
+      <li><strong>Embed it.</strong> You can put the engine inside your own application. Your application stays yours.</li>
+      <li><strong>Share engine changes.</strong> If you distribute a changed engine, the files you changed stay open under the same license.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>What it does not do</h2>
+  <ul>
+    <li>Cross-database queries between files</li>
+    <li>Clustering and replication</li>
+    <li>Restoring a SQL Server .BAK</li>
+    <li>Columnstore: the command is accepted so that scripts run, but the table stays an ordinary one</li>
+    <li>Spatial types</li>
+    <li>More than one writer at a time</li>
+  </ul>
+</section>
+
+<section>
+  <h2>History</h2>
+  <div>
+    <div class="day">
+      <h3>23 December 2026</h3>
+      <p>It began as an idea in a chat. SQL Server is great, but the free edition has limits, and every edition is a big product, with more setup than many small tools and applications need. The first plan was a TDS layer on PostgreSQL. The second was to write the whole engine from scratch.</p>
+      <p>It was called FreeSQL for a few hours. The storage prototype was ready at 18:01, and sqlcmd and bcp worked at 19:14.</p>
+    </div>
+    <div class="day">
+      <h3>24 December</h3>
+      <p>Thousands of comparisons with SQL Server, and real applications and tools tested on it.</p>
+    </div>
+    <div class="day">
+      <h3>25 December</h3>
+      <p>Databases as separate files and processes, real master and tempdb, and tatudb.org. A Christmas gift.</p>
+    </div>
+    <p class="credit">Idea, design decisions and rules by leochecchi. The name TatuDB and all the engine code by Claude (Anthropic), working in several chats that build, test and try to break it.</p>
+    <p><a href="why.html">Why I did it</a>, by leochecchi</p>
+  </div>
+</section>
+
+<section>
+  <h2>Status</h2>
+  <div>
+    <p>TatuDB is young and in active development. Do not use it for production data yet.</p>
+    <p>There is a <a href="download.html">test version for Windows</a>. It is only for tests, not for real data.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>TatuDB is an independent project, not affiliated with Microsoft. SQL Server is a trademark of Microsoft.</p>
+  </div>
+</footer>
+
+</body>
+</html>

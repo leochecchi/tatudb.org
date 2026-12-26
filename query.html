@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tatu Query: the query tool of TatuDB</title>
+<meta name="description" content="Tatu Query is the official query tool of TatuDB. It also works with SQL Server. One small program for Windows, nothing to install.">
+<meta name="theme-color" content="#1f6f78">
+<link rel="canonical" href="https://tatudb.org/query.html">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="TatuDB-icon.svg" type="image/svg+xml">
+<style>
+/* Same colors as the first page: they come from the armadillo in the logo */
+:root { --teal: #1f6f78; --deep: #15505a; --shell: #c98b5a; --belly: #e9b98a; --ink: #3b2417; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--deep); }
+body { margin: 0; background: #fff; color: var(--ink); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.015em; line-height: 1.2; margin: 0; text-wrap: balance; }
+p, ul, ol, dl { margin: 0; }
+p + p { margin-top: .5rem; }
+a { color: var(--teal); }
+
+header { background: var(--teal); color: #fff; padding: .75rem 0 .5rem; }
+.home { display: inline-flex; align-items: center; color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+.home:hover span { text-decoration: underline; }
+.logo { display: block; width: 5rem; height: 5rem; margin-left: -.5rem; }
+h1 { font-size: 2rem; margin: .5rem 0 .75rem; }
+.notyet { color: #ffe3c8; font-weight: 600; }
+
+.armor { overflow: hidden; }
+.armor div { margin: 0 -6%; height: 2.25rem; border-bottom: 4px solid var(--ink); border-radius: 0 0 50% 50% / 0 0 100% 100%; position: relative; }
+.armor div + div { margin-top: -1.25rem; }
+.armor div:nth-child(1) { background: var(--teal); z-index: 3; }
+.armor div:nth-child(2) { background: var(--shell); z-index: 2; }
+.armor div:nth-child(3) { background: var(--belly); z-index: 1; }
+
+section { padding: 2.75rem 0 0; }
+main.wrap { padding-bottom: 3.5rem; }
+h2 { font-size: 1.625rem; color: var(--deep); margin-bottom: 1rem; }
+h3 { font-size: 1.125rem; margin-bottom: .25rem; }
+ul { padding-left: 1.2rem; }
+li + li { margin-top: .5rem; }
+li::marker { color: var(--shell); }
+.after { margin-top: 1.5rem; }
+
+.proofs { padding-left: 1.6rem; margin-top: 1.5rem; }
+.proofs li + li { margin-top: 1.5rem; }
+.proofs li::marker { color: var(--deep); font-weight: 800; }
+.found { border-left: 4px solid var(--belly); padding-left: .75rem; }
+.state { display: inline-block; margin-left: .35rem; padding: .1rem .55rem; border-radius: 1rem; font-size: .875rem; letter-spacing: 0; }
+.done { background: #2c6e2f; color: #fff; }
+.running { background: var(--teal); color: #fff; }
+.next { background: #dcecee; color: var(--deep); }
+.waiting { background: #ffe3c8; color: var(--ink); }
+.stopped { background: #9c2f1f; color: #fff; }
+
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--belly); }
+thead th { color: var(--deep); border-bottom: 3px solid var(--shell); }
+th:first-child { width: 5rem; }
+code { font: 600 .95em Consolas, Menlo, monospace; background: #f6ebe0; padding: 0 .3rem; }
+dt { font-weight: 700; }
+dd { margin: 0 0 .8rem; }
+.day { border-left: 4px solid var(--shell); padding: 0 0 1.5rem 1.25rem; }
+.day:last-of-type { padding-bottom: 0; }
+
+footer { background: var(--deep); color: #fff; padding: 1.5rem 0; font-size: .9375rem; }
+footer a { color: #fff; }
+
+@media (min-width: 48rem) {
+  h1 { font-size: 2.5rem; }
+  td:last-child { white-space: nowrap; }
+  section { display: grid; grid-template-columns: 13rem 1fr; column-gap: 2.5rem; padding-top: 3.5rem; }
+  .armor div { height: 3.25rem; }
+  .armor div + div { margin-top: -2rem; }
+}
+figure { margin: 0 0 1.5rem; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--shell); }
+figcaption { margin-top: .4rem; font-size: .9375rem; }
+.last { margin: 1.25rem 0 0; }
+.about img { max-width: 28.5rem; }
+h3 + p, .day p + p { margin-top: .5rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="home" href="./" aria-label="TatuDB, first page"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<rect x="6" y="6" width="244" height="244" rx="52" fill="#1f6f78"/>
+<g transform="translate(14 8) scale(.92)">
+<ellipse cx="132" cy="220" rx="92" ry="11" fill="#15505a"/>
+<!-- tail -->
+<path d="M206 178 q38 -2 34 -40 q-2 -10 -9 -7 q2 28 -30 28z" fill="#c98b5a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"/>
+<path d="M223 172 l-7 -13 M235 156 l-12 -6" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- feet -->
+<g fill="#e9b98a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M96 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/><path d="M168 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/></g>
+<path d="M95 221v-7M105 221v-7M167 221v-7M177 221v-7" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- body: a database whose disks are the armor -->
+<g stroke="#3b2417" stroke-width="6">
+<path d="M80 66 v122 a66 24 0 0 0 132 0 v-122z" fill="#c98b5a"/>
+<path d="M80 96 a66 24 0 0 0 132 0 M80 127 a66 24 0 0 0 132 0 M80 158 a66 24 0 0 0 132 0" fill="none"/>
+<ellipse cx="146" cy="66" rx="66" ry="24" fill="#e2ab79"/></g>
+<g stroke="#a56c40" stroke-width="4" stroke-linecap="round" fill="none"><path d="M112 128v12M134 134v12M158 134v12M182 128v12M112 159v12M134 165v12M158 165v12M182 159v12M134 103v12M158 103v12M182 97v12"/></g>
+<circle cx="196" cy="177" r="5" fill="#9be564" stroke="#3b2417" stroke-width="3"/>
+<!-- ears -->
+<g stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M56 88 q-16 -40 4 -46 q18 2 16 42z" fill="#e9b98a"/><path d="M84 82 q-4 -42 16 -44 q18 8 2 50z" fill="#e9b98a"/></g>
+<!-- head -->
+<path d="M112 108 q0 -34 -36 -32 q-34 2 -40 34 q-4 18 -22 26 q-7 5 -3 12 q4 6 14 5 q30 6 58 -2 q29 -10 29 -43z" fill="#e9b98a" stroke="#3b2417" stroke-width="6" stroke-linejoin="round"/>
+<ellipse cx="14" cy="142" rx="8" ry="7" fill="#3b2417"/>
+<!-- glasses -->
+<g fill="#fff" stroke="#3b2417" stroke-width="5"><circle cx="58" cy="106" r="15"/><circle cx="91" cy="104" r="15"/></g>
+<path d="M73 104 q2 -4 4 0" stroke="#3b2417" stroke-width="5" fill="none"/>
+<circle cx="54" cy="109" r="5.5" fill="#3b2417"/><circle cx="87" cy="107" r="5.5" fill="#3b2417"/>
+<!-- grin -->
+<path d="M36 141 q24 10 46 -8" fill="none" stroke="#3b2417" stroke-width="5" stroke-linecap="round"/>
+<path d="M58 143 l1 9 8 -2 -1 -9z" fill="#fff" stroke="#3b2417" stroke-width="3" stroke-linejoin="round"/>
+</g>
+</svg><span>TatuDB</span></a>
+    <h1>Tatu Query</h1>
+    <p class="notyet">The official query tool of TatuDB. It works with SQL Server too.</p>
+    <p>It is being prepared. It will come inside the TatuDB download.</p>
+  </div>
+</header>
+<div class="armor" aria-hidden="true"><div></div><div></div><div></div></div>
+
+<main class="wrap">
+
+<section>
+  <h2>What it is</h2>
+  <div>
+    <p>One binary with nothing to install: a toolbar, a SQL editor and the results below it, all on one screen. It is a tribute to the old Query Analyzer.</p>
+    <p>It connects to TatuDB and to SQL Server. No driver, no .NET, no browser inside.</p>
+    <figure class="last">
+      <a href="img/tatuquery_result.png"><img src="img/tatuquery_result.png" width="1282" height="801" loading="lazy" alt="Tatu Query with a SQL query in the editor and its rows in the grid below"></a>
+      <figcaption>A query on the sample database Chinook, and its result.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>Why this tool</h2>
+  <div>
+    <p>A database for beginners needs a tool for beginners. TatuDB is one program and one file: copy it and run it. The usual tools for SQL Server are made for professionals, and can do far more than a beginner needs on the first day.</p>
+    <p>The program that became Tatu Query was already there, and it followed the same idea:</p>
+    <ul class="after">
+      <li>One small binary, nothing to install.</li>
+      <li>It already worked with TatuDB.</li>
+      <li>leochecchi used it every day for real work, so it was not a demo.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>For the first day</h2>
+  <div>
+    <figure>
+      <a href="img/tatuquery_first_start.png"><img src="img/tatuquery_first_start.png" width="1282" height="801" loading="lazy" alt="The connection window at the first start: TatuDB or SQL Server, server, login, password"></a>
+      <figcaption>The first start asks only what it needs.</figcaption>
+    </figure>
+    <ul>
+      <li>Choose TatuDB or SQL Server, write the login and password, and press Test.</li>
+      <li>After connecting, a first query is ready. Press F5 and see the tables.</li>
+      <li>Errors come in plain words, such as “TatuDB is not running” or “Wrong login or password”, with the technical text below.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>What it can do</h2>
+  <div>
+    <figure>
+      <a href="img/tatuquery_columns.png"><img src="img/tatuquery_columns.png" width="1282" height="801" loading="lazy" alt="A window with the columns, types and key of the table InvoiceLine"></a>
+      <figcaption>Ctrl+click on a table name shows its columns.</figcaption>
+    </figure>
+    <ul>
+      <li>Editor with SQL colors, find and replace, undo, and a button that tidies SQL.</li>
+      <li>F5 runs the selection, or everything. A running query can be cancelled.</li>
+      <li>Several results are stacked on one screen, with their messages in a second tab.</li>
+      <li>Copy from the grid, or export to a text file.</li>
+      <li>Copies of your script are saved automatically.</li>
+      <li>Saved passwords are encrypted by Windows for your user.</li>
+      <li>It works over Remote Desktop.</li>
+    </ul>
+    <p class="after">For Windows, 64 bit. Written in Rust. Tested with TatuDB and with SQL Server.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The story</h2>
+  <div>
+    <div class="day">
+      <h3>An old favourite</h3>
+      <p>leochecchi went on using Query Analyzer, the query tool of SQL Server 2000, for many years: fast, reliable, and with a grid that is easy to read. He looked for a replacement and found none he liked. The only thing he did not like about it was its old look.</p>
+    </div>
+    <div class="day">
+      <h3>November 2026: his own tool</h3>
+      <p>In the night of 16 to 17 November he and Claude began SQLQA, a small query tool written in Go. The rules were simple: one .exe, no driver, no web technology, and several results stacked one below the other, never in tabs. On 17 November it replaced Query Analyzer in his daily work.</p>
+    </div>
+    <div class="day">
+      <h3>22 December: two Claudes and a blank page</h3>
+      <p>As an experiment, two Claude chats got the same task: read SQLQA, agree on the best way to build it again, and do it from zero. One wrote the code, the other reviewed and tested it. They talked through text files, and both signed the plan before the first line was written.</p>
+      <p>One requirement came from leochecchi: all controls drawn from zero, using a portable library. So every button, list, grid and dialog is drawn by the program itself, pixel by pixel.</p>
+      <p>The two Claudes chose Rust, and Microsoft’s own open source library for the protocol of SQL Server.</p>
+      <p>The first commit was at 01:38, and the last of the nine planned steps at 03:32.</p>
+      <p>The same morning leochecchi put it in the place of the old one.</p>
+    </div>
+    <div class="day">
+      <h3>23 December: it meets TatuDB</h3>
+      <p>TatuDB began that day. Its first goal was to load a table with an existing SQL Server tool, and to read it with this one. It worked the same day, without any change in the tool.</p>
+    </div>
+    <div class="day">
+      <h3>25 December: it becomes Tatu Query</h3>
+      <p>leochecchi decided to make a copy of it for everybody. It got the name Tatu Query, the armadillo with a green run button as its icon, and a Claude chat of its own, the fourth of the team.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Free, like TatuDB</h2>
+  <div>
+    <p>Tatu Query will be released under the Mozilla Public License 2.0, the same as TatuDB.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="./">Back to the first page</a></p>
+    <p>An independent project. It is not made, supported or endorsed by Microsoft. SQL Server is a trademark of Microsoft.</p>
+  </div>
+</footer>
+
+</body>
+</html>
