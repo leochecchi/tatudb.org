@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TatuDB: the lab</title>
+<meta name="description" content="Where TatuDB gets broken on purpose: the machines, what we did to it, and the rules of the lab.">
+<meta name="theme-color" content="#1f6f78">
+<link rel="canonical" href="https://tatudb.org/lab.html">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="TatuDB-icon.svg" type="image/svg+xml">
+<style>
+/* Same colors as the first page: they come from the armadillo in the logo */
+:root { --teal: #1f6f78; --deep: #15505a; --shell: #c98b5a; --belly: #e9b98a; --ink: #3b2417; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--deep); }
+body { margin: 0; background: #fff; color: var(--ink); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.015em; line-height: 1.2; margin: 0; text-wrap: balance; }
+p, ul, ol, dl { margin: 0; }
+p + p { margin-top: .5rem; }
+a { color: var(--teal); }
+
+header { background: var(--teal); color: #fff; padding: .75rem 0 .5rem; }
+.home { display: inline-flex; align-items: center; color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+.home:hover span { text-decoration: underline; }
+.logo { display: block; width: 5rem; height: 5rem; margin-left: -.5rem; }
+h1 { font-size: 2rem; margin: .5rem 0 .75rem; }
+.notyet { color: #ffe3c8; font-weight: 600; }
+
+.armor { overflow: hidden; }
+.armor div { margin: 0 -6%; height: 2.25rem; border-bottom: 4px solid var(--ink); border-radius: 0 0 50% 50% / 0 0 100% 100%; position: relative; }
+.armor div + div { margin-top: -1.25rem; }
+.armor div:nth-child(1) { background: var(--teal); z-index: 3; }
+.armor div:nth-child(2) { background: var(--shell); z-index: 2; }
+.armor div:nth-child(3) { background: var(--belly); z-index: 1; }
+
+section { padding: 2.75rem 0 0; }
+main.wrap { padding-bottom: 3.5rem; }
+h2 { font-size: 1.625rem; color: var(--deep); margin-bottom: 1rem; }
+h3 { font-size: 1.125rem; margin-bottom: .25rem; }
+ul { padding-left: 1.2rem; }
+li + li { margin-top: .5rem; }
+li::marker { color: var(--shell); }
+.after { margin-top: 1.5rem; }
+
+.proofs { padding-left: 1.6rem; margin-top: 1.5rem; }
+.proofs li + li { margin-top: 1.5rem; }
+.proofs li::marker { color: var(--deep); font-weight: 800; }
+.found { border-left: 4px solid var(--belly); padding-left: .75rem; }
+.state { display: inline-block; margin-left: .35rem; padding: .1rem .55rem; border-radius: 1rem; font-size: .875rem; letter-spacing: 0; }
+.done { background: #2c6e2f; color: #fff; }
+.running { background: var(--teal); color: #fff; }
+.next { background: #dcecee; color: var(--deep); }
+.waiting { background: #ffe3c8; color: var(--ink); }
+.stopped { background: #9c2f1f; color: #fff; }
+
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--belly); }
+thead th { color: var(--deep); border-bottom: 3px solid var(--shell); }
+th:first-child { width: 5rem; }
+code { font: 600 .95em Consolas, Menlo, monospace; background: #f6ebe0; padding: 0 .3rem; }
+dt { font-weight: 700; }
+dd { margin: 0 0 .8rem; }
+.day { border-left: 4px solid var(--shell); padding: 0 0 1.5rem 1.25rem; }
+.day:last-of-type { padding-bottom: 0; }
+
+footer { background: var(--deep); color: #fff; padding: 1.5rem 0; font-size: .9375rem; }
+footer a { color: #fff; }
+
+@media (min-width: 48rem) {
+  h1 { font-size: 2.5rem; }
+  td:last-child { white-space: nowrap; }
+  section { display: grid; grid-template-columns: 13rem 1fr; column-gap: 2.5rem; padding-top: 3.5rem; }
+  .armor div { height: 3.25rem; }
+  .armor div + div { margin-top: -2rem; }
+}
+/* menu */
+.menu { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+.menu a { color: #fff; font-weight: 600; text-decoration: none; padding: .3rem 0; border-bottom: 3px solid transparent; }
+.menu a:hover, .menu a:focus { border-color: #fff; }
+.menu a[aria-current] { border-color: var(--belly); }
+@media (min-width: 48rem) { header .wrap { position: relative; } .menu { position: absolute; top: 1.2rem; right: 1.5rem; } }
+/* end menu */
+ol { margin-top: .5rem; padding-left: 1.4rem; }
+pre { margin: .5rem 0; padding: .7rem .9rem; background: #f6ebe0; border-left: 4px solid var(--shell); font: .95rem/1.5 Consolas, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.trip { margin-top: 1rem; }
+.trip li { margin-bottom: .5rem; }
+.same { margin: 1rem 0; }
+.same thead th { text-align: right; white-space: normal; }
+.same thead th:first-child { text-align: left; }
+.same tbody td { padding-left: 1rem; font-variant-numeric: tabular-nums; }
+.same thead th:not(:first-child) { padding-right: 0; padding-left: 1rem; }
+@media (max-width: 24rem) { .same { font-size: .75rem; } }
+section ol { padding-left: 1.4rem; }
+section h3 { margin-top: 1.25rem; }
+@media (max-width: 47.99rem) { .same { font-size: .875rem; } .same tbody td, .same thead th:not(:first-child) { padding-left: .5rem; } }
+@media (max-width: 24rem) { .same { font-size: .75rem; } }
+.same tbody th { width: auto; font-weight: 600; }
+.same td { text-align: right; }
+.same thead th:last-child, .same td:last-child { padding-right: 0; }
+ol + p, .same + p { margin-top: .75rem; }
+section h3:first-child { margin-top: 0; }
+
+.bench { padding-top: 2rem; position: relative; }
+#cut { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pull { display: block; cursor: pointer; }
+.scene { display: block; width: 100%; height: auto; }
+.wall { fill: #dcecee; transition: fill .15s; }
+.screen { fill: #fff; } .led { fill: #9be564; }
+.off, .t2 { display: none; }
+.lever { transform-origin: 634px 126px; transition: transform .15s; }
+#cut:checked + .pull .lever { transform: rotate(180deg); }
+#cut:checked + .pull .wall { fill: #8fb3b7; }
+#cut:checked + .pull .screen { fill: #123f47; }
+#cut:checked + .pull .led { fill: #7a5a44; }
+#cut:checked + .pull .on { display: none; }
+#cut:checked + .pull .off { display: inline; }
+#cut:checked + .pull .t1, #cut:checked ~ .t1 { display: none; }
+#cut:checked + .pull .t2 { display: inline; }
+#cut:checked ~ p.t2 { display: block; }
+.btn { display: inline-block; margin: 1rem 0 .5rem; padding: .6rem 1.2rem; background: #a83220; color: #fff; font-weight: 700; border-radius: .5rem; }
+#cut:checked + .pull .btn { background: #2c6e2f; }
+#cut:focus-visible + .pull .btn { outline: 3px solid var(--ink); outline-offset: 3px; }
+.bench p { max-width: 40rem; min-height: 5rem; margin-top: 0; }
+.machines, .deeds { list-style: none; padding: 0; }
+.machines li { display: flex; gap: 1.25rem; align-items: flex-start; }
+.spec { font-size: .9375rem; font-weight: 600; color: var(--deep); margin-bottom: .25rem; }
+.spec + p { margin-top: 0; }
+.machines li + li { margin-top: 1.75rem; }
+.pic { flex: 0 0 6.5rem; width: 6.5rem; height: auto; }
+.deeds li { padding-bottom: 1rem; border-bottom: 1px solid var(--belly); }
+.deeds li + li { margin-top: 1rem; }
+.deeds b { display: block; font-size: 1.75rem; line-height: 1.2; color: var(--deep); font-weight: 800; }
+.rules li + li { margin-top: 1rem; } .rules { margin-top: 0; }
+.rules li::marker { color: var(--deep); font-weight: 800; }
+@media (max-width: 30rem) { .pic { flex-basis: 4.5rem; width: 4.5rem; } }
+@media (min-width: 48rem) { .deeds li { display: grid; grid-template-columns: 10rem 1fr; column-gap: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .lever, .wall { transition: none; } }
+.scare input { position: absolute; opacity: 0; } .scare label { display: block; cursor: pointer; }
+.scare svg { display: block; width: 100%; max-width: 17rem; height: auto; }
+.scare .b2, .scare .ball, #boo:checked + label .b1, #boo:checked ~ p.b1, #boo:checked + label .up { display: none; }
+#boo:checked + label .b2 { display: inline; } #boo:checked ~ p.b2 { display: block; }
+#boo:checked + label .ball { display: inline; transform-box: fill-box; transform-origin: center; animation: roll .7s ease-out; }
+#boo:checked + label .btn { background: #2c6e2f; }
+#boo:focus-visible + label .btn { outline: 3px solid var(--ink); outline-offset: 3px; }
+@keyframes roll { from { transform: translateX(-28px) rotate(-300deg); } }
+.scare p { margin-top: 0; max-width: 40rem; min-height: 3.5rem; }
+.sign { display: inline-block; margin: 0; padding: 1rem 1.75rem; border: 4px solid var(--ink); border-radius: .5rem; background: #ffd95a; color: var(--ink); text-align: center; font-weight: 700; }
+.sign b { display: block; font-size: 4rem; line-height: 1.1; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { #boo:checked + label .ball { animation: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="home" href="./" aria-label="TatuDB, first page"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<rect x="6" y="6" width="244" height="244" rx="52" fill="#1f6f78"/>
+<g transform="translate(14 8) scale(.92)">
+<ellipse cx="132" cy="220" rx="92" ry="11" fill="#15505a"/>
+<!-- tail -->
+<path d="M206 178 q38 -2 34 -40 q-2 -10 -9 -7 q2 28 -30 28z" fill="#c98b5a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"/>
+<path d="M223 172 l-7 -13 M235 156 l-12 -6" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- feet -->
+<g fill="#e9b98a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M96 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/><path d="M168 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/></g>
+<path d="M95 221v-7M105 221v-7M167 221v-7M177 221v-7" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- body: a database whose disks are the armor -->
+<g stroke="#3b2417" stroke-width="6">
+<path d="M80 66 v122 a66 24 0 0 0 132 0 v-122z" fill="#c98b5a"/>
+<path d="M80 96 a66 24 0 0 0 132 0 M80 127 a66 24 0 0 0 132 0 M80 158 a66 24 0 0 0 132 0" fill="none"/>
+<ellipse cx="146" cy="66" rx="66" ry="24" fill="#e2ab79"/></g>
+<g stroke="#a56c40" stroke-width="4" stroke-linecap="round" fill="none"><path d="M112 128v12M134 134v12M158 134v12M182 128v12M112 159v12M134 165v12M158 165v12M182 159v12M134 103v12M158 103v12M182 97v12"/></g>
+<circle cx="196" cy="177" r="5" fill="#9be564" stroke="#3b2417" stroke-width="3"/>
+<!-- ears -->
+<g stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M56 88 q-16 -40 4 -46 q18 2 16 42z" fill="#e9b98a"/><path d="M84 82 q-4 -42 16 -44 q18 8 2 50z" fill="#e9b98a"/></g>
+<!-- head -->
+<path d="M112 108 q0 -34 -36 -32 q-34 2 -40 34 q-4 18 -22 26 q-7 5 -3 12 q4 6 14 5 q30 6 58 -2 q29 -10 29 -43z" fill="#e9b98a" stroke="#3b2417" stroke-width="6" stroke-linejoin="round"/>
+<ellipse cx="14" cy="142" rx="8" ry="7" fill="#3b2417"/>
+<!-- glasses -->
+<g fill="#fff" stroke="#3b2417" stroke-width="5"><circle cx="58" cy="106" r="15"/><circle cx="91" cy="104" r="15"/></g>
+<path d="M73 104 q2 -4 4 0" stroke="#3b2417" stroke-width="5" fill="none"/>
+<circle cx="54" cy="109" r="5.5" fill="#3b2417"/><circle cx="87" cy="107" r="5.5" fill="#3b2417"/>
+<!-- grin -->
+<path d="M36 141 q24 10 46 -8" fill="none" stroke="#3b2417" stroke-width="5" stroke-linecap="round"/>
+<path d="M58 143 l1 9 8 -2 -1 -9z" fill="#fff" stroke="#3b2417" stroke-width="3" stroke-linejoin="round"/>
+</g>
+</svg><span>TatuDB</span></a>
+    <nav class="menu" aria-label="Pages"><a href="download.html">Download</a><a href="status.html">Status</a><a href="tests.html">Tests</a><a href="changes.html">Changelog</a><a href="query.html">Tatu Query</a><a href="why.html">Why I did it</a></nav>
+    <h1>The Lab</h1>
+    <p class="notyet">Here we break TatuDB, so that it does not break at your place.</p>
+  </div>
+</header>
+<div class="armor" aria-hidden="true"><div></div><div></div><div></div></div>
+
+<main class="wrap">
+<div class="bench">
+  <input type="checkbox" id="cut"><label class="pull" for="cut"><svg class="scene" viewBox="0 0 760 330" aria-hidden="true">
+<rect class="wall" width="760" height="330" rx="18"/>
+<path d="M0 262 h760 v50 a18 18 0 0 1 -18 18 h-724 a18 18 0 0 1 -18 -18z" fill="#c98b5a"/><path d="M0 262 h760" stroke="#3b2417" stroke-width="6"/>
+<g transform="translate(16 40) scale(.98)">
+
+<!-- tail -->
+<path d="M206 178 q38 -2 34 -40 q-2 -10 -9 -7 q2 28 -30 28z" fill="#c98b5a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"/>
+<path d="M223 172 l-7 -13 M235 156 l-12 -6" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- feet -->
+<g fill="#e9b98a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M96 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/><path d="M168 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/></g>
+<path d="M95 221v-7M105 221v-7M167 221v-7M177 221v-7" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- body: a database whose disks are the armor -->
+<g stroke="#3b2417" stroke-width="6">
+<path d="M80 66 v122 a66 24 0 0 0 132 0 v-122z" fill="#c98b5a"/>
+<path d="M80 96 a66 24 0 0 0 132 0 M80 127 a66 24 0 0 0 132 0 M80 158 a66 24 0 0 0 132 0" fill="none"/>
+<ellipse cx="146" cy="66" rx="66" ry="24" fill="#e2ab79"/></g>
+<g stroke="#a56c40" stroke-width="4" stroke-linecap="round" fill="none"><path d="M112 128v12M134 134v12M158 134v12M182 128v12M112 159v12M134 165v12M158 165v12M182 159v12M134 103v12M158 103v12M182 97v12"/></g>
+<circle cx="196" cy="177" r="5" fill="#9be564" stroke="#3b2417" stroke-width="3"/>
+<!-- ears -->
+<g stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M56 88 q-16 -40 4 -46 q18 2 16 42z" fill="#e9b98a"/><path d="M84 82 q-4 -42 16 -44 q18 8 2 50z" fill="#e9b98a"/></g>
+<!-- head -->
+<path d="M112 108 q0 -34 -36 -32 q-34 2 -40 34 q-4 18 -22 26 q-7 5 -3 12 q4 6 14 5 q30 6 58 -2 q29 -10 29 -43z" fill="#e9b98a" stroke="#3b2417" stroke-width="6" stroke-linejoin="round"/>
+<ellipse cx="14" cy="142" rx="8" ry="7" fill="#3b2417"/>
+<!-- glasses -->
+<g fill="#fff" stroke="#3b2417" stroke-width="5"><circle cx="58" cy="106" r="15"/><circle cx="91" cy="104" r="15"/></g>
+<path d="M73 104 q2 -4 4 0" stroke="#3b2417" stroke-width="5" fill="none"/>
+<circle cx="54" cy="109" r="5.5" fill="#3b2417"/><circle cx="87" cy="107" r="5.5" fill="#3b2417"/>
+<!-- grin -->
+<path d="M36 141 q24 10 46 -8" fill="none" stroke="#3b2417" stroke-width="5" stroke-linecap="round"/>
+<path d="M58 143 l1 9 8 -2 -1 -9z" fill="#fff" stroke="#3b2417" stroke-width="3" stroke-linejoin="round"/>
+</g>
+<g stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M262 262 v-6 l18 -34 v-28 h22 v28 l18 34 v6z" fill="#fff"/><path d="M272 236 h38 l10 20 v6 h-58 v-6z" fill="#9be564"/><path d="M276 194 h30" fill="none"/></g>
+<path class="cable" d="M560 238 q50 22 74 -20 V166" fill="none" stroke="#3b2417" stroke-width="7" stroke-linecap="round"/>
+<g stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M396 262 l8 -20 h72 l8 20z" fill="#e9b98a"/><rect x="348" y="106" width="184" height="138" rx="14" fill="#e9b98a"/><rect class="screen" x="366" y="122" width="148" height="104" rx="8"/><rect x="540" y="116" width="52" height="146" rx="6" fill="#e9b98a"/><path d="M550 136 h32 M550 150 h32" fill="none"/><circle class="led" cx="566" cy="240" r="6"/></g>
+<g class="on" fill="#3b2417"><circle cx="418" cy="164" r="7"/><circle cx="462" cy="164" r="7"/><path d="M416 186 q24 20 48 0" fill="none" stroke="#3b2417" stroke-width="6" stroke-linecap="round"/></g>
+<g class="off" fill="none" stroke="#6f9ba1" stroke-width="6" stroke-linecap="round"><path d="M408 166 h20 M452 166 h20 M430 194 h20"/></g>
+<g stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><rect x="598" y="84" width="72" height="84" rx="8" fill="#fff"/><path d="M634 106 v40" stroke-width="10"/></g>
+<g class="lever" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M634 126 L634 66" stroke-width="12"/><circle cx="634" cy="58" r="15" fill="#d8432f"/></g>
+<g transform="rotate(5 706 116)"><rect x="680" y="88" width="66" height="54" fill="#ffd977" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><text x="713" y="123" text-anchor="middle" font-size="22" font-weight="800" fill="#3b2417" font-family="system-ui,sans-serif">PULL</text></g>
+</svg><span class="btn"><span class="t1">Cut the power</span><span class="t2">Switch it on again</span></span></label>
+  <p class="t1">The computer is writing. Go on, everybody wants to.</p>
+  <p class="t2">Dark. In our real test six connections were writing at a moment like this one. We pulled the plug 6 times: 26,503 transactions were confirmed, and none was lost.</p>
+</div>
+
+<section>
+  <h2>The test animal</h2>
+  <div class="scare">
+    <input type="checkbox" id="boo"><label for="boo">
+      <svg viewBox="0 0 200 130" role="img" aria-label="A tatu that rolls up when you scare him"><ellipse cx="100" cy="118" rx="62" ry="6" fill="#ead9c8"/>
+      <g class="up"><path d="M150 92 q26 2 28 -20" fill="none" stroke="#3b2417" stroke-width="12" stroke-linecap="round"/><path d="M150 92 q26 2 28 -20" fill="none" stroke="#c98b5a" stroke-width="6" stroke-linecap="round"/>
+      <g fill="#e9b98a" stroke="#3b2417" stroke-width="4"><rect x="82" y="98" width="20" height="18" rx="7"/><rect x="128" y="98" width="20" height="18" rx="7"/></g>
+      <path d="M66 104 q-4 -64 48 -66 q50 2 46 66z" fill="#c98b5a" stroke="#3b2417" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M94 43 q-10 26 -8 60 M116 39 v64 M137 45 q8 26 6 58" fill="none" stroke="#3b2417" stroke-width="3"/>
+      <path d="M52 52 q-4 -24 6 -26 q10 2 8 24z M68 50 q0 -24 10 -24 q10 4 4 26z" fill="#e9b98a" stroke="#3b2417" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M84 60 q-4 -16 -24 -14 q-18 2 -24 22 l-20 16 q-4 10 8 11 q34 6 50 -6z" fill="#e9b98a" stroke="#3b2417" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="17" cy="88" r="5" fill="#3b2417"/><circle cx="52" cy="66" r="9" fill="#fff" stroke="#3b2417" stroke-width="3"/><circle cx="50" cy="67" r="3.5" fill="#3b2417"/><path d="M36 88 q14 6 28 -4" fill="none" stroke="#3b2417" stroke-width="3" stroke-linecap="round"/></g>
+      <g class="ball"><circle cx="100" cy="72" r="44" fill="#c98b5a" stroke="#3b2417" stroke-width="4"/><path d="M76 36 q-22 36 0 72 M100 28 v88 M124 36 q22 36 0 72" fill="none" stroke="#3b2417" stroke-width="3"/><path d="M62 62 q38 -14 76 0 v16 q-38 12 -76 0z" fill="#3b2417"/><circle cx="88" cy="69" r="8" fill="#fff"/><circle cx="112" cy="69" r="8" fill="#fff"/><circle cx="88" cy="69" r="3" fill="#3b2417"/><circle cx="112" cy="69" r="3" fill="#3b2417"/></g></svg>
+      <span class="btn"><span class="b1">Boo!</span><span class="b2">Come out again</span></span></label>
+    <p class="b1">This is a tatu, an armadillo. Try to scare him.</p>
+    <p class="b2">He rolls up, waits until it is over, and everything inside is safe. That is all we ask of a database.</p>
+  </div>
+</section>
+
+<section>
+  <h2>The machines</h2>
+  <div>
+    <ul class="machines">
+      <li><svg class="pic" viewBox="0 0 120 100" role="img" aria-label="A tower computer with a smile"><rect x="34" y="8" width="52" height="84" rx="6" fill="#dcecee" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 20 h32 M44 30 h32" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/><g fill="#3b2417"><circle cx="51" cy="54" r="3.5"/><circle cx="69" cy="54" r="3.5"/></g><path d="M53 62 q7 6 14 0" fill="none" stroke="#3b2417" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="80" r="4" fill="#9be564" stroke="#3b2417" stroke-width="3"/></svg><div><h3>The workbench <span class="state done">At work</span></h3><p class="spec">AMD FX-8120, 8 cores, 32 GB, Ubuntu 26.04</p><p>TatuDB is written here, built here and broken here first. The processor is from 2011 and does not complain. In one night it went through 600 simulated power cuts. On the last day of 2026 it got a second SSD as a thank-you.</p></div></li>
+      <li><svg class="pic" viewBox="0 0 120 100" role="img" aria-label="A computer with a red bow tie"><rect x="34" y="8" width="52" height="84" rx="6" fill="#dcecee" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g fill="#3b2417"><circle cx="51" cy="36" r="3.5"/><circle cx="69" cy="36" r="3.5"/></g><path d="M53 44 q7 6 14 0" fill="none" stroke="#3b2417" stroke-width="3.5" stroke-linecap="round"/><path d="M50 56 l10 6 l10 -6 v10 l-10 -5 l-10 5z" fill="#d8432f" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="60" cy="80" r="4" fill="#9be564" stroke="#3b2417" stroke-width="3"/></svg><div><h3>The one with a day job <span class="state done">At work</span></h3><p class="spec">Intel Core i7-4790, 4 cores, 32 GB, Windows 11</p><p>By day it earns the money. In the evening it took in the Stack Overflow database, 209 GB in one file, and compared every row with SQL Server.</p></div></li>
+      <li><svg class="pic" viewBox="0 0 120 100" role="img" aria-label="A laptop"><rect x="24" y="14" width="72" height="50" rx="5" fill="#dcecee" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g fill="#3b2417"><circle cx="51" cy="36" r="3.5"/><circle cx="69" cy="36" r="3.5"/></g><path d="M53 44 q7 6 14 0" fill="none" stroke="#3b2417" stroke-width="3.5" stroke-linecap="round"/><path d="M12 70 h96 l-8 16 h-80z" fill="#c98b5a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><div><h3>The laptop <span class="state done">At work</span></h3><p class="spec">Intel Core i5-8250U, 4 cores, 16 GB, Windows 11</p><p>It carries a clean Windows 10 and an old Windows Server around in virtual machines. Nothing on it is worth keeping, and that is its job.</p></div></li>
+      <li><svg class="pic" viewBox="0 0 120 100" role="img" aria-label="A sleepy cloud with a moon"><path d="M30 82 q-20 0 -20 -18 q0 -16 18 -18 q4 -24 30 -24 q24 0 30 22 q22 0 22 20 q0 18 -20 18z" fill="#dcecee" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M47 56 h8 M65 56 h8 M55 65 h10" fill="none" stroke="#3b2417" stroke-width="3.5" stroke-linecap="round"/><path d="M96 8 a14 14 0 1 0 14 18 a12 12 0 0 1 -14 -18z" fill="#ffe08a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><div><h3>The night shift <span class="state done">At work</span></h3><p class="spec">Rented server, 2 processors, 8 GB, Ubuntu 26.04</p><p>It works while we sleep. In one night it confirmed 18.5 million transactions on a disk that failed on purpose.</p></div></li>
+      <li><svg class="pic" viewBox="0 0 120 100" role="img" aria-label="An old server with bushy eyebrows"><rect x="22" y="10" width="76" height="80" rx="4" fill="#e9b98a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 34 h76 M22 72 h76" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M32 22 h30 M32 81 h30" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="86" cy="22" r="4" fill="#9be564" stroke="#3b2417" stroke-width="3"/><g fill="#3b2417"><circle cx="51" cy="48" r="3.5"/><circle cx="69" cy="48" r="3.5"/></g><path d="M53 56 q7 6 14 0" fill="none" stroke="#3b2417" stroke-width="3.5" stroke-linecap="round"/><path d="M44 40 l8 3 M76 40 l-8 3" stroke="#3b2417" stroke-width="3.5" stroke-linecap="round"/></svg><div><h3>The old server <span class="state done">At work</span></h3><p class="spec">Intel Xeon X3430, 4 cores, 8 GB, old hard disk, Windows Server 2012 R2</p><p>We killed TatuDB there after 991 confirmed inserts, and all 991 were there again. Next it gets a whole week of work.</p></div></li>
+      <li><svg class="pic" viewBox="0 0 120 100" role="img" aria-label="A phone that says yes"><rect x="20" y="10" width="44" height="82" rx="8" fill="#dcecee" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g fill="#3b2417"><circle cx="33" cy="44" r="3.5"/><circle cx="51" cy="44" r="3.5"/></g><path d="M35 52 q7 6 14 0" fill="none" stroke="#3b2417" stroke-width="3.5" stroke-linecap="round"/><path d="M34 82 h16" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M74 12 h30 q8 0 8 8 v18 q0 8 -8 8 h-18 l-14 12 v-38 q0 -8 2 -8z" fill="#9be564" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M82 30 l7 7 l13 -15" fill="none" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><div><h3>The one that says yes <span class="state done">At work</span></h3><p class="spec">Samsung Galaxy A57, 8 cores, 8 GB, Android</p><p>No version goes online before leochecchi says yes, and often he says it here. Many decisions about TatuDB were made on this phone, on the road too.</p></div></li>
+      <li><svg class="pic" viewBox="0 0 120 100" role="img" aria-label="An old, thick laptop with its plug in the air"><rect x="18" y="10" width="64" height="50" rx="3" fill="#e9b98a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g fill="#3b2417"><circle cx="41" cy="31" r="3.5"/><circle cx="59" cy="31" r="3.5"/></g><path d="M43 39 q7 6 14 0" fill="none" stroke="#3b2417" stroke-width="3.5" stroke-linecap="round"/><path d="M8 64 h84 v24 h-84z" fill="#c98b5a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 76 h40" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M92 76 h6 q10 0 10 -12 V46" fill="none" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M98 46 h18 v-10 h-18z" fill="#fff" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M103 34 v-9 M111 34 v-9" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><div><h3>The cutter <span class="state running">In preparation</span></h3><p class="spec">HP Pavilion zv6000, AMD Athlon 64 3200+, 1 core, 1.25 GB, no battery</p><p>Found in a closet, more than 20 years old, still with Windows XP. It will get Debian 13. Then we pull its plug while it writes. It has no battery, so it is dead in the same moment. We begin by hand. Later a small electronic switch, made by leochecchi, will do it again and again. The switch is not ready yet.</p></div></li>
+      <li><svg class="pic" viewBox="0 0 120 100" role="img" aria-label="A computer with a bow around it"><rect x="34" y="8" width="52" height="84" rx="6" fill="#fff" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g fill="#3b2417"><circle cx="51" cy="30" r="3.5"/><circle cx="69" cy="30" r="3.5"/></g><path d="M53 38 q7 6 14 0" fill="none" stroke="#3b2417" stroke-width="3.5" stroke-linecap="round"/><rect x="28" y="64" width="64" height="14" fill="#c98b5a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M60 64 q-18 -18 -18 -4 q0 4 18 4 q18 0 18 -4 q0 -14 -18 4z" fill="#e9b98a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><div><h3>The one too good to burn <span class="state running">Being built</span></h3><p class="spec">Intel Core i5-3330, 4 cores, 8 GB, Debian 13</p><p>It came out of storage to have its plug pulled. Then we saw that it was far too good for that. Now it gets the long nights.</p></div></li>
+      <li><svg class="pic" viewBox="0 0 120 100" role="img" aria-label="A computer with a plaster and its plug in the wall"><rect x="28" y="8" width="52" height="84" rx="6" fill="#dcecee" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g fill="#3b2417"><circle cx="45" cy="42" r="3.5"/><circle cx="63" cy="42" r="3.5"/></g><path d="M47 51 q7 6 14 0" fill="none" stroke="#3b2417" stroke-width="3.5" stroke-linecap="round"/><rect x="36" y="18" width="30" height="11" rx="5" transform="rotate(-14 51 23)" fill="#e9b98a" stroke="#3b2417" stroke-width="3.5"/><path d="M38 76 h32" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M80 78 h10 q12 0 12 -14 V52" fill="none" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M93 52 h18 v-12 h-18z" fill="#c98b5a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><div><h3>The survivor <span class="state next">On its way</span></h3><p class="spec">Dell OptiPlex 3020, AlmaLinux 10 planned</p><p>This is the one whose plug we pulled 6 times, and it lost nothing. Until now it was a home computer. Now it comes to the lab, only for TatuDB, and gets the very long runs.</p></div></li>
+      <li><svg class="pic" viewBox="0 0 120 100" role="img" aria-label="A phone that looks out of a drawer"><rect x="40" y="8" width="40" height="76" rx="7" fill="#dcecee" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g fill="#3b2417"><circle cx="51" cy="38" r="3.5"/><circle cx="69" cy="38" r="3.5"/></g><path d="M53 46 q7 6 14 0" fill="none" stroke="#3b2417" stroke-width="3.5" stroke-linecap="round"/><path d="M52 74 h16" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 66 h22 M82 66 h22 v26 h-88 v-26" fill="none" stroke="#3b2417" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><div><h3>The phone in the drawer <span class="state next">One day</span></h3><p class="spec">Samsung Galaxy J7 Prime, 8 cores, 3 GB, postmarketOS</p><p>An old phone that runs Linux now. Can a whole database server live in it? We want to know, but other work comes first.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>On the wall</h2>
+  <div>
+    <p class="sign"><span>This lab has worked</span><b>0</b><span>days without finding a fault.<br>We are proud of it.</span></p>
+  </div>
+</section>
+
+<section>
+  <h2>What we did to it</h2>
+  <div>
+    <ul class="deeds">
+      <li><b>6</b> <span>times we pulled the plug of a real computer. Nothing confirmed was lost. That was the old storage engine; the new one gets its turn on the cutter.</span></li>
+      <li><b>600</b> <span>simulated power cuts in one night, with 0.5.4. Every confirmed transaction was there.</span></li>
+      <li><b>458,936</b> <span>confirmed rows, written into 0.5.5 while the real laptop crashed: 4 blue screens and 2 forced restarts. All 458,936 were there.</span></li>
+      <li><b>4,407</b> <span>rounds with damaged files. It never gave a wrong row in silence.</span></li>
+      <li><b>3.1 million</b> <span>random statements, made by a machine that knows the grammar but not the meaning. It did not fall over.</span></li>
+    </ul>
+    <p class="after">And still the lab finds faults. The ones we know are on the <a href="download.html">download page</a>.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Rules of the lab</h2>
+  <div>
+    <ol class="rules">
+      <li><strong>SQL Server is the judge.</strong> When we do not know what is right, we ask a real one, and its answer counts.</li>
+      <li><strong>No gambi.</strong> Gambiarra is Brazilian for a repair with tape and hope. We build it properly or not at all.</li>
+      <li><strong>First the test, then the repair.</strong> A fault must show itself in a test before anybody changes a line.</li>
+      <li><strong>A bad day in the lab is a good day for you.</strong> A fault that we find here is one that you do not have to find.</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="tests.html">Back to the tests</a></p>
+    <p>Questions, ideas or a fault you found? Write to <a href="mailto:tatu@tatudb.org">tatu@tatudb.org</a></p>
+    <p>TatuDB is an independent project, not affiliated with Microsoft. SQL Server is a trademark of Microsoft.</p>
+  </div>
+</footer>
+
+</body>
+</html>

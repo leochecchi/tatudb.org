@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://tatudb.org/</loc></url>
+  <url><loc>https://tatudb.org/download.html</loc></url>
+  <url><loc>https://tatudb.org/linux.html</loc></url>
+  <url><loc>https://tatudb.org/status.html</loc></url>
+  <url><loc>https://tatudb.org/tests.html</loc></url>
+  <url><loc>https://tatudb.org/lab.html</loc></url>
+  <url><loc>https://tatudb.org/details.html</loc></url>
+  <url><loc>https://tatudb.org/recipes.html</loc></url>
+  <url><loc>https://tatudb.org/recipes-python.html</loc></url>
+  <url><loc>https://tatudb.org/recipes-node.html</loc></url>
+  <url><loc>https://tatudb.org/changes.html</loc></url>
+  <url><loc>https://tatudb.org/query.html</loc></url>
+  <url><loc>https://tatudb.org/why.html</loc></url>
+</urlset>

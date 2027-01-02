@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TatuDB: what works and what does not</title>
+<meta name="description" content="Programs, libraries, drivers and tools tested with TatuDB: passed, partial or failed.">
+<meta name="theme-color" content="#1f6f78">
+<link rel="canonical" href="https://tatudb.org/tests.html">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="TatuDB-icon.svg" type="image/svg+xml">
+<style>
+/* Same colors as the first page: they come from the armadillo in the logo */
+:root { --teal: #1f6f78; --deep: #15505a; --shell: #c98b5a; --belly: #e9b98a; --ink: #3b2417; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--deep); }
+body { margin: 0; background: #fff; color: var(--ink); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.015em; line-height: 1.2; margin: 0; text-wrap: balance; }
+p, ul, ol, dl { margin: 0; }
+p + p { margin-top: .5rem; }
+a { color: var(--teal); }
+
+header { background: var(--teal); color: #fff; padding: .75rem 0 .5rem; }
+.home { display: inline-flex; align-items: center; color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+.home:hover span { text-decoration: underline; }
+.logo { display: block; width: 5rem; height: 5rem; margin-left: -.5rem; }
+h1 { font-size: 2rem; margin: .5rem 0 .75rem; }
+.notyet { color: #ffe3c8; font-weight: 600; }
+
+.armor { overflow: hidden; }
+.armor div { margin: 0 -6%; height: 2.25rem; border-bottom: 4px solid var(--ink); border-radius: 0 0 50% 50% / 0 0 100% 100%; position: relative; }
+.armor div + div { margin-top: -1.25rem; }
+.armor div:nth-child(1) { background: var(--teal); z-index: 3; }
+.armor div:nth-child(2) { background: var(--shell); z-index: 2; }
+.armor div:nth-child(3) { background: var(--belly); z-index: 1; }
+
+section { padding: 2.75rem 0 0; }
+main.wrap { padding-bottom: 3.5rem; }
+h2 { font-size: 1.625rem; color: var(--deep); margin-bottom: 1rem; }
+h3 { font-size: 1.125rem; margin-bottom: .25rem; }
+ul { padding-left: 1.2rem; }
+li + li { margin-top: .5rem; }
+li::marker { color: var(--shell); }
+.after { margin-top: 1.5rem; }
+
+.proofs { padding-left: 1.6rem; margin-top: 1.5rem; }
+.proofs li + li { margin-top: 1.5rem; }
+.proofs li::marker { color: var(--deep); font-weight: 800; }
+.found { border-left: 4px solid var(--belly); padding-left: .75rem; }
+.state { display: inline-block; margin-left: .35rem; padding: .1rem .55rem; border-radius: 1rem; font-size: .875rem; letter-spacing: 0; }
+.done { background: #2c6e2f; color: #fff; }
+.running { background: var(--teal); color: #fff; }
+.next { background: #dcecee; color: var(--deep); }
+.waiting { background: #ffe3c8; color: var(--ink); }
+.stopped { background: #9c2f1f; color: #fff; }
+
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--belly); }
+thead th { color: var(--deep); border-bottom: 3px solid var(--shell); }
+th:first-child { width: 5rem; }
+code { font: 600 .95em Consolas, Menlo, monospace; background: #f6ebe0; padding: 0 .3rem; }
+dt { font-weight: 700; }
+dd { margin: 0 0 .8rem; }
+.day { border-left: 4px solid var(--shell); padding: 0 0 1.5rem 1.25rem; }
+.day:last-of-type { padding-bottom: 0; }
+
+footer { background: var(--deep); color: #fff; padding: 1.5rem 0; font-size: .9375rem; }
+footer a { color: #fff; }
+
+@media (min-width: 48rem) {
+  h1 { font-size: 2.5rem; }
+  td:last-child { white-space: nowrap; }
+  section { display: grid; grid-template-columns: 13rem 1fr; column-gap: 2.5rem; padding-top: 3.5rem; }
+  .armor div { height: 3.25rem; }
+  .armor div + div { margin-top: -2rem; }
+}
+table { margin: 0; }
+tbody th { font-weight: 600; width: auto; overflow-wrap: anywhere; }
+tbody th small { display: block; font-size: .9375rem; font-weight: 400; }
+.what { color: #5a4a3d; }
+th:first-child { width: auto; }
+tbody td { padding-right: 0; text-align: right; white-space: nowrap; width: 1%; }
+.b { display: inline-block; min-width: 7.75rem; padding: .1rem .7rem; border-radius: 1rem; font-size: .9375rem; font-weight: 700; text-align: center; white-space: nowrap; }
+.pass { background: #2c6e2f; color: #fff; }
+.good { background: #bfe3b4; color: #17401a; }
+.part { background: #ffd978; color: #3b2417; }
+.fail { background: #9c2f1f; color: #fff; }
+.run { background: var(--teal); color: #fff; }
+.way { background: #fff; color: var(--deep); box-shadow: inset 0 0 0 2px var(--teal); }
+.info { background: #dcecee; color: var(--deep); }
+.old { background: #fff; color: #5a4a3d; box-shadow: inset 0 0 0 2px #8f8378; }
+.none, .late { background: #e4e0dc; color: var(--ink); }
+.never { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px #b9aea5; }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.key { list-style: none; padding: 0; }
+.key li { display: grid; grid-template-columns: 10rem 1fr; gap: 1rem; align-items: baseline; }
+.key .b { justify-self: start; }
+@media (max-width: 30rem) { tbody tr { display: block; padding: .55rem 0; border-bottom: 1px solid var(--belly); } tbody th, tbody td { display: block; width: auto; padding: 0; border: 0; text-align: left; } tbody td { margin-top: .35rem; } }
+/* menu */
+.menu { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+.menu a { color: #fff; font-weight: 600; text-decoration: none; padding: .3rem 0; border-bottom: 3px solid transparent; }
+.menu a:hover, .menu a:focus { border-color: #fff; }
+.menu a[aria-current] { border-color: var(--belly); }
+@media (min-width: 48rem) { header .wrap { position: relative; } .menu { position: absolute; top: 1.2rem; right: 1.5rem; } }
+/* end menu */
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="home" href="./" aria-label="TatuDB, first page"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<rect x="6" y="6" width="244" height="244" rx="52" fill="#1f6f78"/>
+<g transform="translate(14 8) scale(.92)">
+<ellipse cx="132" cy="220" rx="92" ry="11" fill="#15505a"/>
+<!-- tail -->
+<path d="M206 178 q38 -2 34 -40 q-2 -10 -9 -7 q2 28 -30 28z" fill="#c98b5a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"/>
+<path d="M223 172 l-7 -13 M235 156 l-12 -6" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- feet -->
+<g fill="#e9b98a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M96 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/><path d="M168 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/></g>
+<path d="M95 221v-7M105 221v-7M167 221v-7M177 221v-7" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- body: a database whose disks are the armor -->
+<g stroke="#3b2417" stroke-width="6">
+<path d="M80 66 v122 a66 24 0 0 0 132 0 v-122z" fill="#c98b5a"/>
+<path d="M80 96 a66 24 0 0 0 132 0 M80 127 a66 24 0 0 0 132 0 M80 158 a66 24 0 0 0 132 0" fill="none"/>
+<ellipse cx="146" cy="66" rx="66" ry="24" fill="#e2ab79"/></g>
+<g stroke="#a56c40" stroke-width="4" stroke-linecap="round" fill="none"><path d="M112 128v12M134 134v12M158 134v12M182 128v12M112 159v12M134 165v12M158 165v12M182 159v12M134 103v12M158 103v12M182 97v12"/></g>
+<circle cx="196" cy="177" r="5" fill="#9be564" stroke="#3b2417" stroke-width="3"/>
+<!-- ears -->
+<g stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M56 88 q-16 -40 4 -46 q18 2 16 42z" fill="#e9b98a"/><path d="M84 82 q-4 -42 16 -44 q18 8 2 50z" fill="#e9b98a"/></g>
+<!-- head -->
+<path d="M112 108 q0 -34 -36 -32 q-34 2 -40 34 q-4 18 -22 26 q-7 5 -3 12 q4 6 14 5 q30 6 58 -2 q29 -10 29 -43z" fill="#e9b98a" stroke="#3b2417" stroke-width="6" stroke-linejoin="round"/>
+<ellipse cx="14" cy="142" rx="8" ry="7" fill="#3b2417"/>
+<!-- glasses -->
+<g fill="#fff" stroke="#3b2417" stroke-width="5"><circle cx="58" cy="106" r="15"/><circle cx="91" cy="104" r="15"/></g>
+<path d="M73 104 q2 -4 4 0" stroke="#3b2417" stroke-width="5" fill="none"/>
+<circle cx="54" cy="109" r="5.5" fill="#3b2417"/><circle cx="87" cy="107" r="5.5" fill="#3b2417"/>
+<!-- grin -->
+<path d="M36 141 q24 10 46 -8" fill="none" stroke="#3b2417" stroke-width="5" stroke-linecap="round"/>
+<path d="M58 143 l1 9 8 -2 -1 -9z" fill="#fff" stroke="#3b2417" stroke-width="3" stroke-linejoin="round"/>
+</g>
+</svg><span>TatuDB</span></a>
+    <nav class="menu" aria-label="Pages"><a href="download.html">Download</a><a href="status.html">Status</a><a href="tests.html" aria-current="page">Tests</a><a href="changes.html">Changelog</a><a href="query.html">Tatu Query</a><a href="why.html">Why I did it</a></nav>
+    <h1>What works and what does not</h1>
+    <p class="notyet">116 tests: 81 passed, 16 partial, 3 not repeated yet, 7 not yet, 1 after 1.0, 5 not planned, 1 failed, 2 by design.</p>
+    <p>Version 0.5.6, 1 January 2027. Tested in <a href="lab.html" style="color:inherit">The Lab</a></p>
+  </div>
+</header>
+<div class="armor" aria-hidden="true"><div></div><div></div><div></div></div>
+
+<main class="wrap">
+
+<section>
+  <h2>How to read it</h2>
+  <div>
+    <ul class="key">
+      <li><span class="b pass"><span aria-hidden="true">✓</span> Passed</span><span>All that we tried works.</span></li>
+      <li><span class="b good"><span aria-hidden="true">~</span> Partial 90&nbsp;%+</span><span>It works, and at least 90&nbsp;% of its tests or answers are right.</span></li>
+      <li><span class="b part"><span aria-hidden="true">~</span> Partial</span><span>It works, but a part does not, or was not tested.</span></li>
+      <li><span class="b old"><span aria-hidden="true">○</span> Not repeated yet</span><span>0.5.0 has a new storage engine, so every test is done again. This one is still to do. The old result stands beside it.</span></li>
+      <li><span class="b fail"><span aria-hidden="true">✗</span> Failed</span><span>It does not work.</span></li>
+      <li><span class="b none"><span aria-hidden="true">○</span> Not yet</span><span>TatuDB does not have it. It may come.</span></li>
+      <li><span class="b late"><span aria-hidden="true">○</span> After 1.0</span><span>It is planned, but not before version 1.0.</span></li>
+      <li><span class="b never"><span aria-hidden="true">–</span> Not planned</span><span>Left out on purpose, to keep TatuDB simple and fast.</span></li>
+      <li><span class="b info"><span aria-hidden="true">i</span> By design</span><span>Not a fault: TatuDB refuses it on purpose.</span></li>
+    </ul>
+    <p class="after">Programs, libraries, drivers, tools, samples and Windows versions are listed from the newest to the oldest, by the year when they first came out.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Programs</h2>
+  <div>
+    <table>
+      <thead class="hide"><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">Orchard Core 3<small class="what">Builds and manages websites, made with .NET</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Gitea<small class="what">Your own server for Git, to keep source code and its history</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Bitwarden: its database scripts<small class="what">Password manager</small><small>only the scripts, not the program</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Metabase<small class="what">Makes charts and dashboards from the data of a database</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Keycloak 26<small class="what">Login server: one login for many programs</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Grafana<small class="what">Dashboards to watch servers and other systems</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">nopCommerce<small class="what">Online shop, made with .NET</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Joomla 3.10 (the last one for SQL Server)<small class="what">Builds and manages websites, made with PHP</small><small>with small repairs for faults of its own <a href="details.html#joomla" aria-label="Details: Joomla 3.10 (the last one for SQL Server)">Details</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Umbraco 17<small class="what">Builds and manages websites, made with .NET</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">WordPress (Project Nami)<small class="what">Blogs and websites, made with PHP. Project Nami is its version for SQL Server</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">HammerDB<small class="what">Puts a database under heavy load</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">DotNetNuke: its database scripts<small class="what">Builds and manages websites, made with .NET. Today it is called DNN</small><small>only the scripts, not the program</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Libraries</h2>
+  <div>
+    <table>
+      <thead class="hide"><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">Prisma<small class="what">Database tools for JavaScript and TypeScript</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Entity Framework Core 10<small class="what">The way of Microsoft to use a database from .NET without writing SQL</small><small>46,831 of 47,069 of its own tests <a href="details.html#efcore" aria-label="Details: Entity Framework Core 10">Details</a></small></th><td><span class="b good"><span aria-hidden="true">~</span> Partial 99.5&nbsp;%</span></td></tr>
+      <tr><th scope="row">Distributed cache of Microsoft<small class="what">Keeps data for several web servers in one table, for .NET</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">TypeORM<small class="what">Tables as classes, for TypeScript and JavaScript</small><small><a href="recipes-node.html#typeorm" aria-label="Try it yourself: TypeORM">Try it yourself</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Hangfire<small class="what">Runs jobs in the background, for .NET</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Knex<small class="what">Builds SQL statements in JavaScript</small><small><a href="recipes-node.html#knex" aria-label="Try it yourself: Knex">Try it yourself</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Serilog<small class="what">Writes the log of a .NET program, here into a table</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">linq2db<small class="what">Database queries written in C#</small><small>15,335 of 15,458 of its own tests</small></th><td><span class="b good"><span aria-hidden="true">~</span> Partial 99.2&nbsp;%</span></td></tr>
+      <tr><th scope="row">Alembic<small class="what">Changes the structure of a database step by step, for Python</small><small><a href="recipes-python.html#alembic" aria-label="Try it yourself: Alembic">Try it yourself</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Sequelize<small class="what">Tables as objects, for Node.js</small><small><a href="recipes-node.html#sequelize" aria-label="Try it yourself: Sequelize">Try it yourself</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Dapper<small class="what">Small and fast: runs your own SQL from .NET</small><small>828 of 828 of its own tests <a href="recipes.html#dapper" aria-label="Try it yourself: Dapper">Try it yourself</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">DbUp<small class="what">Runs your change scripts in order, for .NET</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Flyway<small class="what">Runs your change scripts in order, made with Java</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">pandas<small class="what">Works with tables of data in Python</small><small><a href="recipes-python.html#pandas" aria-label="Try it yourself: pandas">Try it yourself</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Quartz.NET<small class="what">Runs jobs at a set time, for .NET</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Liquibase<small class="what">Changes the structure of a database step by step, made with Java</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">SQLAlchemy<small class="what">The best-known database library for Python</small><small>28,175 of 28,210 of its own tests <a href="details.html#python" aria-label="Details: SQLAlchemy">Details</a> <a href="recipes-python.html#sqlalchemy" aria-label="Try it yourself: SQLAlchemy">Try it yourself</a></small></th><td><span class="b good"><span aria-hidden="true">~</span> Partial 99.9&nbsp;%</span></td></tr>
+      <tr><th scope="row">Django (mssql-django)<small class="what">Builds websites with Python</small><small>2 errors in 6,215 of its own tests <a href="details.html#python" aria-label="Details: Django (mssql-django)">Details</a> <a href="recipes-python.html#django" aria-label="Try it yourself: Django (mssql-django)">Try it yourself</a></small></th><td><span class="b good"><span aria-hidden="true">~</span> Partial 99.9&nbsp;%</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Drivers</h2>
+  <div>
+    <table>
+      <thead class="hide"><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">Python, mssql-python<small class="what">The new driver of Microsoft for Python</small><small><a href="recipes-python.html#mssql-python" aria-label="Try it yourself: Python, mssql-python">Try it yourself</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">ODBC Driver 18<small class="what">The driver of Microsoft that many programs use</small><small>needs TrustServerCertificate=Yes</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">MSOLEDBSQL 19<small class="what">The OLE DB driver of Microsoft for today</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Rust, tiberius<small class="what">For programs in Rust</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Go, go-mssqldb<small class="what">For programs in Go</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Node.js, mssql with tedious<small class="what">For programs in JavaScript</small><small><a href="recipes-node.html#mssql" aria-label="Try it yourself: Node.js, mssql with tedious">Try it yourself</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">SQL Server Native Client 11<small class="what">The older driver of Microsoft, still in many programs</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">PHP, driver of Microsoft<small class="what">For websites in PHP</small><small>with WordPress</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Python, pyodbc<small class="what">Python through ODBC</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Python, pymssql<small class="what">Python without ODBC</small><small><a href="recipes-python.html#pymssql" aria-label="Try it yourself: Python, pymssql">Try it yourself</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Java, JDBC driver of Microsoft<small class="what">For programs in Java</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">.NET SqlClient<small class="what">For programs in .NET</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Windows without TLS 1.2, any driver<small>cannot connect: older encryption is not safe, so TatuDB does not accept it</small></th><td><span class="b info"><span aria-hidden="true">i</span> By design</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Tools</h2>
+  <div>
+    <table>
+      <thead class="hide"><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">Tatu Query<small class="what">Our own query tool, inside the TatuDB package</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">dacpac and bacpac (DacFx, the library of SqlPackage)<small class="what">A whole database in one file</small><small>there and back, every row equal <a href="recipes.html#bacpac" aria-label="There and back: dacpac and bacpac (DacFx, the library of SqlPackage)">There and back</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">sp_Blitz scripts<small class="what">Look for problems in a server</small><small>sp_BlitzLock and sp_BlitzBackups fail</small></th><td><span class="b part"><span aria-hidden="true">~</span> Partial</span></td></tr>
+      <tr><th scope="row">DBeaver<small class="what">Query tool for many databases</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">sp_WhoIsActive<small class="what">Shows what runs at this moment</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Maintenance scripts of Ola Hallengren<small class="what">Backup, check and care of indexes</small><small>without the jobs</small></th><td><span class="b part"><span aria-hidden="true">~</span> Partial</span></td></tr>
+      <tr><th scope="row">HeidiSQL 12.23<small class="what">Small query tool for Windows</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">SQL Server Management Studio<small class="what">The big tool of Microsoft for SQL Server</small><small>works, also its .bacpac import and export wizards; not every window tested</small></th><td><span class="b part"><span aria-hidden="true">~</span> Partial</span></td></tr>
+      <tr><th scope="row">SMO (scripts of tables, views, procedures)<small class="what">The library of Microsoft behind many tools</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">sqlcmd<small class="what">Queries in the command window</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">SqlBulkCopy of .NET<small class="what">Loads many rows fast from .NET</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Import and Export wizard<small class="what">Copies data from one place to another</small><small>with 0.4.16: works with Native Client 11, failed with another provider</small></th><td><span class="b old"><span aria-hidden="true">○</span> Not repeated yet</span></td></tr>
+      <tr><th scope="row">SQL Server works with TatuDB through a linked server<small class="what">SQL Server uses a TatuDB database like a part of itself</small><small>SELECT, INSERT, UPDATE, DELETE, joins of both sides, OPENQUERY, EXEC AT; not a transaction over both servers</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">bcp and BULK INSERT<small class="what">Load many rows fast from a file</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Sample databases</h2>
+  <div>
+    <table>
+      <thead class="hide"><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">Contoso V2 of SQLBI<small class="what">Sales of an invented company</small><small>58,780,846 rows, all equal <a href="recipes.html#contoso" aria-label="How to load it: Contoso V2 of SQLBI">How to load it</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Wide World Importers DW<small class="what">The same importer, for reports</small><small>41 of 41 answers equal <a href="details.html#samples" aria-label="Details: Wide World Importers DW">Details</a></small></th><td><span class="b part"><span aria-hidden="true">~</span> Partial</span></td></tr>
+      <tr><th scope="row">Wide World Importers<small class="what">An invented importer, by Microsoft</small><small>69 of 74 answers equal, and every row <a href="details.html#samples" aria-label="Details: Wide World Importers">Details</a></small></th><td><span class="b good"><span aria-hidden="true">~</span> Partial 93.2&nbsp;%</span></td></tr>
+      <tr><th scope="row">Wide World Importers, unchanged<small>needs history tables, geography, masked columns <a href="details.html#samples" aria-label="Details: Wide World Importers, unchanged">Details</a></small></th><td><span class="b fail"><span aria-hidden="true">✗</span> Failed</span></td></tr>
+      <tr><th scope="row">AdventureWorksDW<small class="what">Bicycles again, for reports</small><small><a href="recipes.html#adventureworksdw" aria-label="How to load it: AdventureWorksDW">How to load it</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">AdventureWorks<small class="what">An invented bicycle factory, by Microsoft</small><small>101 of 107 answers equal <a href="details.html#samples" aria-label="Details: AdventureWorks">Details</a></small></th><td><span class="b good"><span aria-hidden="true">~</span> Partial 94.3&nbsp;%</span></td></tr>
+      <tr><th scope="row">Northwind<small class="what">The classic small shop of Microsoft</small><small><a href="recipes.html#small" aria-label="How to load it: Northwind">How to load it</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">pubs<small class="what">Books and authors, the oldest one</small><small><a href="recipes.html#small" aria-label="How to load it: pubs">How to load it</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Hard tests</h2>
+  <div>
+    <table>
+      <thead class="hide"><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">Server killed while programs write</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Simulated power cuts</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Power cuts of a virtual Windows</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Power cuts of a real computer<small>with 0.4.16: 6 of about 20 done, nothing lost</small></th><td><span class="b old"><span aria-hidden="true">○</span> Not repeated yet</span></td></tr>
+      <tr><th scope="row">Several programs write at the same time</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Regression scripts of the open source project Babelfish<small class="what">71,612 statements, each answer compared with SQL Server 2025</small><small><a href="details.html#babelfish" aria-label="Details: Regression scripts of the open source project Babelfish">Details</a></small></th><td><span class="b part"><span aria-hidden="true">~</span> Partial 82.7&nbsp;%</span></td></tr>
+      <tr><th scope="row">Damaged statements</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Hostile clients and wrong packets</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Full disk</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">A file of 209 GB<small>the Stack Overflow database, 469,575,917 rows, from a .bacpac; every row equal to SQL Server</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Backup while programs write</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Files of older versions<small>0.5 does not open files of 0.4 and older, and does not touch them: load your data again, once. 0.5.6 opens the files of 0.5.0 to 0.5.5</small></th><td><span class="b info"><span aria-hidden="true">i</span> By design</span></td></tr>
+      <tr><th scope="row">72 hours without a stop<small>with version 0.3.0; the new engine gets its own test of one week</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">One week without a stop<small>the longest run so far: 24 hours with 0.5.0, nothing lost; begins again with 0.5.2</small></th><td><span class="b old"><span aria-hidden="true">○</span> Not repeated yet</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Operating systems</h2>
+  <div>
+    <table>
+      <thead class="hide"><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">Windows 11<small>the newest Windows for PCs</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Windows 10 LTSB 2016<small>the first long-term Windows 10, installed clean and without any update</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Windows Server 2012 R2<small>old, but still at work in many places. 0.5.1 passed a short test on a real server with an old hard disk; a longer one follows</small></th><td><span class="b part"><span aria-hidden="true">~</span> Partial</span></td></tr>
+      <tr><th scope="row">Windows Server 2012<small>the oldest one we try, as it came out in 2012. First install the Universal C Runtime of Microsoft: <a href="https://www.microsoft.com/download/details.aspx?id=49091">update KB2999226</a></small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Ubuntu 26.04<small>the newest long-term Ubuntu; we develop and test on it every day</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Debian 13<small>the current Debian, in a container and in a virtual machine: 300 simulated power cuts with 0.5.0, nothing lost</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:14px">For Linux there is <a href="linux.html">a container</a>.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Unusual things</h2>
+  <div>
+    <table>
+      <thead class="hide"><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">Query Analyzer of SQL Server 2000<small class="what">The query tool of the year 2000, still at work</small><small>queries and its Object Browser work; not every window tested</small></th><td><span class="b part"><span aria-hidden="true">~</span> Partial</span></td></tr>
+      <tr><th scope="row">SQLOLEDB and the old ODBC driver of Windows<small class="what">Drivers of the nineties. Windows 11 still has them</small></th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>SQL</h2>
+  <div>
+    <table>
+      <thead class="hide"><tr><th scope="col">Test</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">SNAPSHOT isolation<small>gives error 3960 more often than SQL Server</small></th><td><span class="b part"><span aria-hidden="true">~</span> Partial</span></td></tr>
+      <tr><th scope="row">Tables, keys, CHECK, DEFAULT, IDENTITY, computed columns</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Indexes, also filtered and on views<small>a UNIQUE index on a view does not stop duplicates yet</small></th><td><span class="b part"><span aria-hidden="true">~</span> Partial</span></td></tr>
+      <tr><th scope="row">Columnstore indexes<small>accepted, but the table stays an ordinary one</small></th><td><span class="b part"><span aria-hidden="true">~</span> Partial</span></td></tr>
+      <tr><th scope="row">Temporary tables and table variables</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">JOIN, APPLY, CTE, UNION, TOP, OFFSET, GROUP BY, ROLLUP, CUBE</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Window functions, PIVOT, UNPIVOT</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">INSERT, UPDATE, DELETE, MERGE, OUTPUT, BULK INSERT</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Transactions, savepoints, sp_getapplock</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Procedures, functions, views, triggers, cursors, TRY / CATCH</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Dynamic SQL, table types, sequences, synonyms, schemas</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Text, date and number functions</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">All number, date and text types, xml, sql_variant, vector</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">JSON and XML functions</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">Logins, users, roles, GRANT, DENY, EXECUTE AS</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">CREATE DATABASE, BACKUP DATABASE, DBCC CHECKDB</th><td><span class="b pass"><span aria-hidden="true">✓</span> Passed</span></td></tr>
+      <tr><th scope="row">RESTORE DATABASE (a backup is a complete database file: just start it)</th><td><span class="b none"><span aria-hidden="true">○</span> Not yet</span></td></tr>
+      <tr><th scope="row">History tables (SYSTEM_VERSIONING)</th><td><span class="b none"><span aria-hidden="true">○</span> Not yet</span></td></tr>
+      <tr><th scope="row">Masked columns</th><td><span class="b none"><span aria-hidden="true">○</span> Not yet</span></td></tr>
+      <tr><th scope="row">Row-level security</th><td><span class="b none"><span aria-hidden="true">○</span> Not yet</span></td></tr>
+      <tr><th scope="row">Full-text search</th><td><span class="b none"><span aria-hidden="true">○</span> Not yet</span></td></tr>
+      <tr><th scope="row">TABLESAMPLE</th><td><span class="b none"><span aria-hidden="true">○</span> Not yet</span></td></tr>
+      <tr><th scope="row">REGEXP functions</th><td><span class="b none"><span aria-hidden="true">○</span> Not yet</span></td></tr>
+      <tr><th scope="row">Windows logins<small>use SQL Server logins (user and password) today</small></th><td><span class="b late"><span aria-hidden="true">○</span> After 1.0</span></td></tr>
+      <tr><th scope="row">Linked servers from TatuDB<small>one file is one database, and there are no queries across databases. The other direction works: SQL Server can read and write in TatuDB through a linked server</small></th><td><span class="b never"><span aria-hidden="true">–</span> Not planned</span></td></tr>
+      <tr><th scope="row">CLR assemblies<small>they would need .NET inside TatuDB. It stays small, portable and pure Rust</small></th><td><span class="b never"><span aria-hidden="true">–</span> Not planned</span></td></tr>
+      <tr><th scope="row">Service Broker<small>very few programs use it. SqlDependency of .NET needs it, so it does not work either</small></th><td><span class="b never"><span aria-hidden="true">–</span> Not planned</span></td></tr>
+      <tr><th scope="row">Extended events<small>use "tatu FILE.tat log" instead. It shows each statement with its time, its rows and its errors</small></th><td><span class="b never"><span aria-hidden="true">–</span> Not planned</span></td></tr>
+      <tr><th scope="row">Partitions<small>the statements for them are accepted, so scripts run; the table stays in one piece</small></th><td><span class="b never"><span aria-hidden="true">–</span> Not planned</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>What this means</h2>
+  <div>
+    <p>These tests show that a program works in the ways we tried. They do not promise that every program works. The <a href="status.html">ten proofs</a> decide when TatuDB is ready for real data.</p>
+    <p>The bigger limits are on the first page: <a href="./#limits">What it does not do</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="./">Back to the first page</a></p>
+    <p>Questions, ideas or a fault you found? Write to <a href="mailto:tatu@tatudb.org">tatu@tatudb.org</a></p>
+    <p>TatuDB is an independent project, not affiliated with Microsoft. SQL Server is a trademark of Microsoft.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TatuDB: what changed</title>
+<meta name="description" content="What is new, fixed and changed in each version of TatuDB.">
+<meta name="theme-color" content="#1f6f78">
+<link rel="canonical" href="https://tatudb.org/changes.html">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="TatuDB-icon.svg" type="image/svg+xml">
+<style>
+/* Same colors as the first page: they come from the armadillo in the logo */
+:root { --teal: #1f6f78; --deep: #15505a; --shell: #c98b5a; --belly: #e9b98a; --ink: #3b2417; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--deep); }
+body { margin: 0; background: #fff; color: var(--ink); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.015em; line-height: 1.2; margin: 0; text-wrap: balance; }
+p, ul, ol, dl { margin: 0; }
+p + p { margin-top: .5rem; }
+a { color: var(--teal); }
+
+header { background: var(--teal); color: #fff; padding: .75rem 0 .5rem; }
+.home { display: inline-flex; align-items: center; color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+.home:hover span { text-decoration: underline; }
+.logo { display: block; width: 5rem; height: 5rem; margin-left: -.5rem; }
+h1 { font-size: 2rem; margin: .5rem 0 .75rem; }
+.notyet { color: #ffe3c8; font-weight: 600; }
+
+.armor { overflow: hidden; }
+.armor div { margin: 0 -6%; height: 2.25rem; border-bottom: 4px solid var(--ink); border-radius: 0 0 50% 50% / 0 0 100% 100%; position: relative; }
+.armor div + div { margin-top: -1.25rem; }
+.armor div:nth-child(1) { background: var(--teal); z-index: 3; }
+.armor div:nth-child(2) { background: var(--shell); z-index: 2; }
+.armor div:nth-child(3) { background: var(--belly); z-index: 1; }
+
+section { padding: 2.75rem 0 0; }
+main.wrap { padding-bottom: 3.5rem; }
+h2 { font-size: 1.625rem; color: var(--deep); margin-bottom: 1rem; }
+h3 { font-size: 1.125rem; margin-bottom: .25rem; }
+ul { padding-left: 1.2rem; }
+li + li { margin-top: .5rem; }
+li::marker { color: var(--shell); }
+.after { margin-top: 1.5rem; }
+
+.proofs { padding-left: 1.6rem; margin-top: 1.5rem; }
+.proofs li + li { margin-top: 1.5rem; }
+.proofs li::marker { color: var(--deep); font-weight: 800; }
+.found { border-left: 4px solid var(--belly); padding-left: .75rem; }
+.state { display: inline-block; margin-left: .35rem; padding: .1rem .55rem; border-radius: 1rem; font-size: .875rem; letter-spacing: 0; }
+.done { background: #2c6e2f; color: #fff; }
+.running { background: var(--teal); color: #fff; }
+.next { background: #dcecee; color: var(--deep); }
+.waiting { background: #ffe3c8; color: var(--ink); }
+.stopped { background: #9c2f1f; color: #fff; }
+
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--belly); }
+thead th { color: var(--deep); border-bottom: 3px solid var(--shell); }
+th:first-child { width: 5rem; }
+code { font: 600 .95em Consolas, Menlo, monospace; background: #f6ebe0; padding: 0 .3rem; }
+dt { font-weight: 700; }
+dd { margin: 0 0 .8rem; }
+.day { border-left: 4px solid var(--shell); padding: 0 0 1.5rem 1.25rem; }
+.day:last-of-type { padding-bottom: 0; }
+
+footer { background: var(--deep); color: #fff; padding: 1.5rem 0; font-size: .9375rem; }
+footer a { color: #fff; }
+
+@media (min-width: 48rem) {
+  h1 { font-size: 2.5rem; }
+  td:last-child { white-space: nowrap; }
+  section { display: grid; grid-template-columns: 13rem 1fr; column-gap: 2.5rem; padding-top: 3.5rem; }
+  .armor div { height: 3.25rem; }
+  .armor div + div { margin-top: -2rem; }
+}
+h2 small { display: block; font-size: .9375rem; font-weight: 400; letter-spacing: 0; color: var(--ink); margin: .35rem 0 .5rem; }
+h2 .state { margin-left: 0; }
+section h3 { margin: 1.25rem 0 .4rem; }
+section h3:first-child { margin-top: 0; }
+ul + p { margin-top: 1.25rem; }
+.data { display: inline-block; padding: 0 .5rem; border-radius: 1rem; background: #9c2f1f; color: #fff; font-size: .875rem; font-weight: 700; }
+/* menu */
+.menu { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+.menu a { color: #fff; font-weight: 600; text-decoration: none; padding: .3rem 0; border-bottom: 3px solid transparent; }
+.menu a:hover, .menu a:focus { border-color: #fff; }
+.menu a[aria-current] { border-color: var(--belly); }
+@media (min-width: 48rem) { header .wrap { position: relative; } .menu { position: absolute; top: 1.2rem; right: 1.5rem; } }
+/* end menu */
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="home" href="./" aria-label="TatuDB, first page"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<rect x="6" y="6" width="244" height="244" rx="52" fill="#1f6f78"/>
+<g transform="translate(14 8) scale(.92)">
+<ellipse cx="132" cy="220" rx="92" ry="11" fill="#15505a"/>
+<!-- tail -->
+<path d="M206 178 q38 -2 34 -40 q-2 -10 -9 -7 q2 28 -30 28z" fill="#c98b5a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"/>
+<path d="M223 172 l-7 -13 M235 156 l-12 -6" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- feet -->
+<g fill="#e9b98a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M96 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/><path d="M168 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/></g>
+<path d="M95 221v-7M105 221v-7M167 221v-7M177 221v-7" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- body: a database whose disks are the armor -->
+<g stroke="#3b2417" stroke-width="6">
+<path d="M80 66 v122 a66 24 0 0 0 132 0 v-122z" fill="#c98b5a"/>
+<path d="M80 96 a66 24 0 0 0 132 0 M80 127 a66 24 0 0 0 132 0 M80 158 a66 24 0 0 0 132 0" fill="none"/>
+<ellipse cx="146" cy="66" rx="66" ry="24" fill="#e2ab79"/></g>
+<g stroke="#a56c40" stroke-width="4" stroke-linecap="round" fill="none"><path d="M112 128v12M134 134v12M158 134v12M182 128v12M112 159v12M134 165v12M158 165v12M182 159v12M134 103v12M158 103v12M182 97v12"/></g>
+<circle cx="196" cy="177" r="5" fill="#9be564" stroke="#3b2417" stroke-width="3"/>
+<!-- ears -->
+<g stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M56 88 q-16 -40 4 -46 q18 2 16 42z" fill="#e9b98a"/><path d="M84 82 q-4 -42 16 -44 q18 8 2 50z" fill="#e9b98a"/></g>
+<!-- head -->
+<path d="M112 108 q0 -34 -36 -32 q-34 2 -40 34 q-4 18 -22 26 q-7 5 -3 12 q4 6 14 5 q30 6 58 -2 q29 -10 29 -43z" fill="#e9b98a" stroke="#3b2417" stroke-width="6" stroke-linejoin="round"/>
+<ellipse cx="14" cy="142" rx="8" ry="7" fill="#3b2417"/>
+<!-- glasses -->
+<g fill="#fff" stroke="#3b2417" stroke-width="5"><circle cx="58" cy="106" r="15"/><circle cx="91" cy="104" r="15"/></g>
+<path d="M73 104 q2 -4 4 0" stroke="#3b2417" stroke-width="5" fill="none"/>
+<circle cx="54" cy="109" r="5.5" fill="#3b2417"/><circle cx="87" cy="107" r="5.5" fill="#3b2417"/>
+<!-- grin -->
+<path d="M36 141 q24 10 46 -8" fill="none" stroke="#3b2417" stroke-width="5" stroke-linecap="round"/>
+<path d="M58 143 l1 9 8 -2 -1 -9z" fill="#fff" stroke="#3b2417" stroke-width="3" stroke-linejoin="round"/>
+</g>
+</svg><span>TatuDB</span></a>
+    <nav class="menu" aria-label="Pages"><a href="download.html">Download</a><a href="status.html">Status</a><a href="tests.html">Tests</a><a href="changes.html" aria-current="page">Changelog</a><a href="query.html">Tatu Query</a><a href="why.html">Why I did it</a></nav>
+    <h1>What changed</h1>
+    <p class="notyet">TatuDB is young. Do not use it for production data yet.</p>
+    <p>Every version from the first day, the newest one first. Small corrections are not listed one by one.</p>
+  </div>
+</header>
+<div class="armor" aria-hidden="true"><div></div><div></div><div></div></div>
+
+<main class="wrap">
+
+<section>
+  <h2>How to read it</h2>
+  <div>
+    <ul>
+      <li><span class="state done" style="margin-left:0">Online</span> The version that you can <a href="download.html">download</a> now.</li>
+      <li><span class="data">Data</span> A fault that could lose or change data. If you still use an old version, please change to <a href="download.html">the one of today</a>.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.5.6<small>corrections<br>1 January 2027</small><span class="state done">Online</span></h2>
+  <div>
+    <h3>Repaired</h3>
+    <ul>
+      <li><strong>Lost changes at REPEATABLE READ and SERIALIZABLE.</strong> In older versions, a value read with <code>DECLARE @v int = (SELECT ...)</code>, or by calling a function directly from the program, was not protected until the end of the transaction. Now it is.</li>
+      <li><strong>Lost changes with TransactionScope and SNAPSHOT (.NET).</strong> When a program opened its connection again inside the scope, the isolation level was lost. Now it stays until the transaction ends.</li>
+    </ul>
+    <h3>New</h3>
+    <ul>
+      <li><strong>REPEATABLE READ and SERIALIZABLE take only the tables that they use</strong>, not the whole database. Programs with TransactionScope can write side by side when they work in different tables.</li>
+    </ul>
+    <h3>Where others still wait</h3>
+    <ul>
+      <li>In the same table, two such transactions wait for each other, also when both only read. This is stricter than SQL Server.</li>
+      <li>When it is not sure which tables a statement reads (your own functions, cursors, system views), it takes the whole database as before.</li>
+      <li>Two such transactions can now get error 1205 when they use the same tables in opposite order, as in SQL Server. Then run it again.</li>
+    </ul>
+    <h3>What it costs you</h3>
+    <p>Nothing: only the program changes. 0.5.6 opens the files of 0.5.0 to 0.5.5.</p>
+  </div>
+</section>
+
+<section>
+  <h2>0.5.5<small>several writers<br>31 December 2026</small></h2>
+  <div>
+    <h3>New</h3>
+    <ul>
+      <li><strong>Several writers at the same time.</strong> Until now, only one transaction of several statements could change data, and the next one waited for its COMMIT. Now they work side by side, in the same table too, as long as they change other rows. Only who wants the same row or the same unique value waits, as in SQL Server.</li>
+      <li>When two transactions would wait for each other for ever, one of them gets error 1205, as in SQL Server. Then run it again.</li>
+      <li>SNAPSHOT gives error 3960 much less often, mostly only when another program has changed the same row. A transaction that also changes rows with foreign keys, or a whole table, can still get it where SQL Server goes on. Then run it again.</li>
+      <li>The hints UPDLOCK, HOLDLOCK and TABLOCKX lock only the table where they stand.</li>
+      <li>On a full disk, TRUNCATE TABLE and DROP TABLE work, and new rows use the space that becomes free. No data was in danger before.</li>
+    </ul>
+    <h3>Where others still wait</h3>
+    <ul>
+      <li>Some changes take the whole table: tables with triggers, foreign keys with CASCADE or SET NULL, a UNIQUE index with IGNORE_DUP_KEY, MERGE, a change of an integer primary key, and more than 5,000 changed rows in one transaction.</li>
+      <li>REPEATABLE READ and SERIALIZABLE take the whole database: others can read, but not write until the end. TransactionScope of .NET uses SERIALIZABLE when your program does not choose. Choose IsolationLevel.ReadCommitted, and others can write too.</li>
+    </ul>
+    <h3>Known fault, repaired in 0.5.6</h3>
+    <ul>
+      <li>In 0.5.5 and older, in a transaction with REPEATABLE READ or SERIALIZABLE, a value read with <code>DECLARE @v int = (SELECT ...)</code>, or by calling a function directly from the program (in .NET: CommandType.StoredProcedure), is not protected until the end. Another program can change it meanwhile, and one change can be lost. In these versions, write DECLARE first and then <code>SET @v = (SELECT ...)</code>, and call a function with <code>SELECT dbo.MyFunction(...)</code>. The normal isolation level is not affected, but TransactionScope of .NET uses SERIALIZABLE when the program says nothing.</li>
+    </ul>
+    <h3>What it costs you</h3>
+    <p>Nothing: only the program changes. 0.5.5 opens the files of 0.5.0 to 0.5.4.</p>
+  </div>
+</section>
+
+<section>
+  <h2>0.5.4<small>corrections<br>31 December 2026</small></h2>
+  <div>
+    <h3>New</h3>
+    <ul>
+      <li>TatuDB for Linux, <a href="linux.html">in a container</a>.</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+      <li><span class="data">Data</span> In 0.5.3 and older, a transaction with SNAPSHOT isolation that changes a table and then reads again could see newer changes of other users, and could save a wrong result. Now it keeps its moment until the end, or it gets error 3960. The normal isolation level was not affected.</li>
+      <li>A foreign key between columns with types that do not fit is refused, as in SQL Server.</li>
+      <li>Programs can ask for the parameters of an INSERT, UPDATE or DELETE with OUTPUT.</li>
+      <li>COT(0), ATN2(0, 0) and POWER(0, -3) give the errors of SQL Server.</li>
+      <li>RECONFIGURE is accepted, so setup scripts that begin with it run.</li>
+      <li>Texts change to bit as in SQL Server.</li>
+      <li>A second primary key for a table gives the right error number.</li>
+    </ul>
+    <h3>What it costs you</h3>
+    <p>Nothing: only the program changes. 0.5.4 opens the files of 0.5.0 to 0.5.3.</p>
+  </div>
+</section>
+
+<section>
+  <h2>0.5.3<small>one serious fault<br>30 December 2026</small></h2>
+  <div>
+    <h3>Fixed</h3>
+    <ul>
+      <li><span class="data">Data</span> In 0.5.0 to 0.5.2, a transaction with SNAPSHOT isolation that changes many rows could save wrong data without an error. With the normal isolation level we have only seen, very rarely, a big statement stop with error 824; nothing was saved then. If you used SNAPSHOT for large changes, compare that data with its source.</li>
+    </ul>
+    <h3>Known fault, repaired in 0.5.4</h3>
+    <ul>
+      <li>In 0.5.3 and older, a transaction with SNAPSHOT isolation that changes a table and then reads again, from this table or from others, can see newer changes of other users, and can save a wrong result. The normal isolation level is not affected.</li>
+    </ul>
+    <h3>What it costs you</h3>
+    <p>Nothing: only the program changes. 0.5.3 opens the files of 0.5.0 to 0.5.2.</p>
+  </div>
+</section>
+
+<section>
+  <h2>0.5.2<small>corrections<br>30 December 2026</small></h2>
+  <div>
+    <h3>Fixed</h3>
+    <ul>
+      <li>One security flaw.</li>
+      <li>SET options, for example ANSI_NULLS OFF, no longer stay too long. After a procedure, EXEC or sp_executesql they are as before, and a connection from a pool begins with the options of its login.</li>
+      <li>The locks of sp_getapplock stay until their transaction or session ends. Before, a call of your own function with BEGIN … END gave them back.</li>
+      <li>The first rows of a long answer are sent only when the changes they show are safe on the disk.</li>
+      <li>When a trigger fails inside TRY in a transaction, the table variables keep their rows.</li>
+      <li>A damaged page is always named in the error 824, and the connection ends after it, as in SQL Server.</li>
+      <li>BINARY_CHECKSUM gives the numbers of SQL Server for long nvarchar texts too.</li>
+      <li>sp_help shows the parameters of procedures and functions.</li>
+    </ul>
+    <h3>Commands</h3>
+    <ul>
+      <li><code>tatu check</code> only looks and changes nothing, not one byte. When the list of the free pages is wrong, <code>tatu check FILE repair</code> makes it again.</li>
+    </ul>
+    <h3>Tatu Query 1.2.3</h3>
+    <ul>
+      <li>When the server stops, it says so at once, also while a query runs. F5 connects again.</li>
+      <li>When a script has an error, Export writes no file and keeps the old one.</li>
+      <li>On a small screen the window stays above the taskbar.</li>
+    </ul>
+    <h3>What it costs you</h3>
+    <p>Nothing: 0.5.2 opens the files of 0.5.0 and 0.5.1.</p>
+  </div>
+</section>
+
+<section>
+  <h2>0.5.1<small>faster loads<br>29 December 2026</small></h2>
+  <div>
+    <h3>Fixed</h3>
+    <ul>
+      <li><span class="data">Data</span> When a program asked for the plan of a statement ("Display Estimated Execution Plan"), TatuDB answered with an error, but some programs, for example the old Query Analyzer, went on and the statement really ran. Now nothing runs. TatuDB cannot show plans yet. All versions up to 0.5.0 have this fault.</li>
+      <li>The old drivers of Windows (SQLOLEDB and the ODBC driver "SQL Server") read long text columns through a server cursor.</li>
+      <li>A view, procedure, function or trigger keeps the QUOTED_IDENTIFIER setting it was made with. One made with an older version keeps what it has until you create it again.</li>
+      <li>Programs with ODBC see the tables, columns, keys and parameters of a database also when they are connected to master.</li>
+      <li>The Object Browser of the old Query Analyzer shows the objects.</li>
+    </ul>
+    <h3>Loading</h3>
+    <ul>
+      <li>Loads into tables with indexes are much faster, and a load over several connections makes a smaller file. The import of a .bacpac gains the most.</li>
+      <li>ALTER INDEX ... DISABLE works as in SQL Server. Before, it was accepted and did nothing.</li>
+    </ul>
+    <h3>Starting</h3>
+    <ul>
+      <li><code>tatu login</code> shows a * for each letter and asks for the password two times.</li>
+      <li>A new database without a port starts on 14330, not on 1433, which belongs to SQL Server. If you always started one without a port, your programs must use 14330 now, or start it once with 1433. A port that you gave before is kept.</li>
+      <li>TatuDB takes less memory on a small computer.</li>
+    </ul>
+    <h3>Scripts</h3>
+    <ul>
+      <li>CREATE and DROP of PARTITION FUNCTION and PARTITION SCHEME are accepted with a message, so that scripts run. The table stays in one piece.</li>
+      <li>More than 1,024 columns in a table are refused, as in SQL Server.</li>
+    </ul>
+    <h3>What it costs you</h3>
+    <p>0.5.1 opens the files of 0.5.0, so there is nothing to load again. Only the port 14330 can need a change, when you never gave one.</p>
+  </div>
+</section>
+
+<section>
+  <h2>0.5.0<small>a new storage engine<br>28 December 2026</small></h2>
+  <div>
+    <h3>Why a new engine</h3>
+    <p>The first file format was good enough to begin with, but it could not always notice when the disk had lost or changed something. After a power cut together with a damaged disk, TatuDB 0.4 could open a database without its last transactions and say nothing. We found this in our own simulations. A database must say when something is missing, and the old format had no place for the marks that this needs. So TatuDB got a new one, planned as one step.</p>
+    <h3>What you get</h3>
+    <ul>
+      <li>Every page and every record of the log is checked. A damaged file, a file that was cut short, or two files mixed into one is refused with a clear message, and nothing in it is changed.</li>
+      <li>When a disk says "written" and loses the data in a power cut, TatuDB sees it at the next start in most cases.</li>
+      <li>A full disk no longer locks the database. It starts, and you can delete rows to make room.</li>
+      <li>The name of the database is inside the file. Rename or copy the file, and your programs need no change.</li>
+      <li><code>tatu create X.tat empty</code> makes a file without a database. The first CREATE DATABASE goes into it, so scripts and the .bacpac import wizard work on one port.</li>
+      <li>Tables can have 1,024 columns with long names and defaults.</li>
+    </ul>
+    <h3>What it costs you</h3>
+    <p>Your data must be loaded again, once. 0.5.0 does not open files of 0.4 and older; it says so and does not touch them. A new database is a little larger, about 0.6 MB.</p>
+    <h3>How it was tested</h3>
+    <p>While we built it: about 500 simulated power cuts, about 14,000 files damaged on purpose and thousands of kills. One power cut lost a page that had been confirmed; that is corrected. Then the finished version was tested again for 45 minutes with all of this together: 95,486 confirmed transactions in simulated power cuts, and none was lost.</p>
+    <h3>Corrected</h3>
+    <ul>
+      <li><span class="data">Data</span> Import from .bacpac: foreign keys and checks are proved against the rows. A wrong row stops the import with error 547.</li>
+      <li><span class="data">Data</span> Sequences: a number can no longer come twice after a kill beside an open transaction that changes the structure of the database.</li>
+      <li>Export to .bacpac: table types keep their keys, checks, defaults, indexes, IDENTITY and computed columns.</li>
+      <li>Joomla 3.10 can be installed: its installation no longer stops. The same correction helps every PHP and ODBC program that reads long texts through a server cursor.</li>
+      <li>ADO programs that use MSOLEDBSQL with DataTypeCompatibility=80 can use transactions and temporary tables.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.4.17<small>27 December 2026</small></h2>
+  <div>
+    <h3>Fixed</h3>
+    <ul>
+      <li>Tables with very many columns were slow: when a row had more than 8,000 bytes, each value that did not fit went to a page of its own and was read from the disk again by every query. Rows up to 16,300 bytes stay together now, and small values outside of the row are kept in memory. The file is much smaller too. A table that was loaded with an older version gets this when it is loaded again, or copied with SELECT * INTO.</li>
+      <li>The words of "tatu list".</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.4.16<small>27 December 2026</small></h2>
+  <div>
+    <p>Only corrections. Most of them come from a third reading of the code by a second pair of eyes; each one was made to happen in a test first.</p>
+    <h3>Fixed</h3>
+    <ul>
+      <li><span class="data">Data</span> When a single statement failed after it had taken new pages, and another program committed at the same moment (within milliseconds), the same page could later be given to two tables, and rows could be overwritten (0.4.11 to 0.4.15). Never seen in use; a test makes it happen.</li>
+      <li>A transaction that waited for sp_getapplock, in WAITFOR, or for a client that did not take its answer could stop all writers after about 1 GB of changes. With sp_getapplock the wait could be without an end.</li>
+      <li>SNAPSHOT: after somebody else had changed the structure of the table, an UPDATE could say "Page is damaged" although nothing was. Now it is error 3961, as in SQL Server.</li>
+      <li>A table with triggers inside BEGIN TRAN takes the whole database, as this list says since 0.4.14.</li>
+      <li>SET QUOTED_IDENTIFIER OFF counts for the rest of the same batch.</li>
+      <li>SqlBulkCopy of .NET into a view.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.4.15<small>27 December 2026</small></h2>
+  <div>
+    <h3>New</h3>
+    <ul>
+      <li><code>tatu list</code> shows every database that runs on the computer: port, process, since when, connections, memory and file. <code>tatu list FOLDER</code> also shows those that do not run.</li>
+      <li>bcp and BULK INSERT into a view.</li>
+      <li>ALTER DATABASE with ADD FILEGROUP and ADD FILE is accepted. TatuDB keeps everything in its one file and says so.</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+      <li>The .bacpac import of Microsoft stopped because the database "model" could not be opened. The import into a database of the process itself works. The import wizard of SSMS that makes a new database beside another one does not work yet, because it needs USE.</li>
+    </ul>
+    <h3>Known differences</h3>
+    <ul>
+      <li>SqlBulkCopy of .NET into a view does not work yet (fixed in 0.4.16).</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.4.14<small>27 December 2026</small></h2>
+  <div>
+    <h3>New</h3>
+    <ul>
+      <li>Tables with foreign keys no longer stop the writers of other tables. A single INSERT, UPDATE or DELETE takes only its table, the tables that its cascades change, and the keys that must stay as they are. Tables with triggers, MERGE and changes of the structure still take the whole database.</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+      <li>DECLARE with several variables when one of them has a table type.</li>
+      <li>A description (sp_addextendedproperty) of a CHECK constraint.</li>
+      <li>Some error messages named a table of another schema with "dbo." in front.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.4.13<small>27 December 2026</small></h2>
+  <div>
+    <h3>New</h3>
+    <ul>
+      <li>A transaction with BEGIN TRAN no longer stops single statements of other programs that change other tables. Two such transactions still run one after the other.</li>
+      <li>SNAPSHOT is real now: a transaction sees one state from its first look at the data to its end. If another program has changed the same row, it gets error 3960.</li>
+      <li>MIN_ACTIVE_ROWVERSION knows the transactions that are still open.</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+      <li>KILL did nothing to an idle connection until that connection sent its next request; its open transaction and its locks stayed until then (all versions before).</li>
+    </ul>
+    <h3>Known differences</h3>
+    <ul>
+      <li>SNAPSHOT: when the transaction changes a table that others have changed meanwhile, or a table with foreign keys or triggers, it goes on with the newest state. SQL Server keeps the old one.</li>
+    </ul>
+    <p>There is no 0.4.12: it was never released, and everything in it is in 0.4.13.</p>
+  </div>
+</section>
+
+<section>
+  <h2>0.4.11<small>27 December 2026</small></h2>
+  <div>
+    <h3>New</h3>
+    <ul>
+      <li>The first writers at the same time: a single INSERT, UPDATE, DELETE or bulk load takes only its table, and others write to other tables meanwhile. Not yet for BEGIN TRAN, MERGE, or tables with foreign keys or triggers.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.4.10<small>27 December 2026</small></h2>
+  <div>
+    <h3>Fixed</h3>
+    <ul>
+      <li>Two programs that waited for each other through sp_getapplock hung for ever. Now one of them gets 1205 or -3 at once.</li>
+      <li>CHECKSUM of a text that ends with a space and a hyphen or an apostrophe was not the same as in SQL Server.</li>
+      <li>IDENT_CURRENT of a column works.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.4.9<small>27 December 2026</small></h2>
+  <div>
+    <h3>New</h3>
+    <ul>
+      <li>A log on the screen that helps: time, connection, program, duration and rows of each statement. <code>log=errors</code> shows only what fails, <code>log=1000</code> only what takes 1000 ms or more. It never shows a password, but it does show data.</li>
+      <li>A SQL Server can write into TatuDB as its linked server without procedures made by hand.</li>
+      <li>Columns GENERATED ALWAYS AS ROW START and END, with HIDDEN and PERIOD FOR SYSTEM_TIME. The history table (SYSTEM_VERSIONING = ON) is still missing.</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+      <li>Rows added through a cursor, as a linked server does it, got slower with each row when the table had no primary key (all versions before).</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.4.8<small>26 December 2026</small></h2>
+  <div>
+    <h3>Fixed</h3>
+    <ul>
+      <li><span class="data">Data</span> If the disk reported an error exactly while a checkpoint wrote the header of the file, and the power failed later, the database could refuse to open with "the log file is damaged" (all versions before). Found by a simulation, never seen on a real computer.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.4.7<small>26 December 2026</small></h2>
+  <div>
+    <h3>New</h3>
+    <ul>
+      <li>Tatu Query, the query tool for Windows, comes in the download (Windows 10 / Server 2016 or newer).</li>
+      <li><code>tatu stop</code> says when Windows does not let it look at the files.</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+      <li><span class="data">Data</span> On Windows, the files of a running database could be deleted or renamed, and the data was gone when the database stopped (all versions before).</li>
+    </ul>
+    <p><strong>Known faults:</strong> the header fault (fixed in 0.4.8), slow rows through a cursor (0.4.9), KILL of an idle connection (0.4.13).</p>
+  </div>
+</section>
+
+<section>
+  <h2>0.4.6<small>26 December 2026</small></h2>
+  <div>
+    <h3>Fixed</h3>
+    <ul>
+      <li>Large results came with pauses. Now the next rows are made while the ones before are sent.</li>
+      <li>ODBC Driver 18 on Windows could not reach another database through the one port of a folder.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.4.5<small>26 December 2026</small></h2>
+  <div>
+    <p>Work inside the engine for several writers at the same time. Nothing new to see.</p>
+  </div>
+</section>
+
+<section>
+  <h2>0.4.4<small>26 December 2026</small></h2>
+  <div>
+    <h3>Fixed</h3>
+    <ul>
+      <li>The export to .bacpac works again (it failed in builds 35 to 38).</li>
+    </ul>
+    <h3>Changed</h3>
+    <ul>
+      <li>From here on each build has its own version number.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.3.0<small>builds 35 to 38<br>26 December 2026</small></h2>
+  <div>
+    <p>Builds for tests. They all called themselves 0.3.0.</p>
+    <h3>New</h3>
+    <ul>
+      <li>DBCC CHECKDB, CHECKTABLE, CHECKALLOC and CHECKCATALOG really check the database. Before, they did nothing.</li>
+      <li><code>tatu check</code> needs less than 1 GB of memory for a file of 76 GB. Before, it was about 29 GB.</li>
+      <li>The database file has a format number. A file of a newer format is refused with error 948 and not touched.</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+      <li><span class="data">Data</span> After a failed write of the log and then a power cut, a confirmed transaction could be lost or the database could refuse to open (all versions before build 36).</li>
+      <li><span class="data">Data</span> A foreign key or a trigger made at the same moment as a change of rows could be passed over, which could leave rows without a parent (all versions before build 36).</li>
+      <li>Many short readers, or a client that did not read a large answer, could stop the writers (all versions before build 36).</li>
+      <li>A SELECT with NEXT VALUE FOR could wait for itself for ever; very rare (all versions before build 37).</li>
+    </ul>
+    <h3>Broken</h3>
+    <ul>
+      <li>Only build 36, only on Windows: the connection broke when a client paused in the middle of a large result. Fixed in build 37.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.3.0<small>build 34<br>26 December 2026</small></h2>
+  <div>
+    <h3>New</h3>
+    <ul>
+      <li>One port for all databases of a folder: the client is sent to the right one by itself.</li>
+      <li>Rows without ORDER BY come in the order that old programs know from SQL Server in many more cases (tables up to 20,000 rows, and TOP).</li>
+      <li>A client whose connection was cut gets its session back.</li>
+      <li>SET STATISTICS IO and TIME. sp_rename and ALTER SCHEMA TRANSFER for views, procedures, functions and more.</li>
+      <li>Large joins without enough memory run in parts.</li>
+    </ul>
+    <h3>Changed</h3>
+    <ul>
+      <li>The licence is MPL 2.0. TatuDB is free for ever.</li>
+      <li>The login that makes a database can log in to it.</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+      <li>DBCC CHECKIDENT with RESEED after DELETE of all rows gave the same number again.</li>
+      <li>A bigint without room in a text gave a star instead of an error.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.3.0<small>builds of 26 December 2026, before 34</small></h2>
+  <div>
+    <h3>New</h3>
+    <ul>
+      <li>Triggers ON DATABASE with EVENTDATA(), own messages with sp_addmessage, and the views that show what runs and who waits for whom.</li>
+      <li>More roles of a database, and the old login procedures (sp_addlogin and others).</li>
+      <li>CREATE DEFAULT and CREATE RULE, READTEXT and WRITETEXT, GROUP BY ALL, server cursors on procedures and joins.</li>
+      <li>Sorting of large results through a temporary file.</li>
+    </ul>
+    <h3>Changed</h3>
+    <ul>
+      <li>Database files are called <code>.tat</code> now. Files with <code>.tatu</code> go on working.</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+      <li><span class="data">Data</span> UPDATE TOP (n) that set and read a variable in the same statement changed every row, not only n (all versions before 26 December, also the first download).</li>
+      <li>Every user could make and drop synonyms, types and sequences.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.3.0<small>builds of 25 December 2026<br>build 011551d, the first download</small></h2>
+  <div>
+    <h3>New</h3>
+    <ul>
+      <li>CREATE DATABASE: one file, one process and one port for each database. master and tempdb are real databases.</li>
+      <li>The xml type with its methods, and FOR XML and FOR JSON for several tables.</li>
+      <li>Clients from SQL Server 2000 on can connect. They need TLS 1.2, and a client that checks the certificate (ODBC Driver 18, new sqlcmd) needs TrustServerCertificate=Yes.</li>
+      <li>IN lists, OR and IN (SELECT) use the indexes.</li>
+      <li>Statement Parse in SQL Server Management Studio works.</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+      <li>Many large queries at once could take all the memory. Now a query waits or gets error 701.</li>
+      <li>The server kept too much free memory after large queries.</li>
+      <li>One security flaw.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.3.0<small>builds of 24 December 2026</small></h2>
+  <div>
+    <h3>New</h3>
+    <ul>
+      <li>Logins, users, roles, GRANT, DENY and REVOKE.</li>
+      <li>MERGE, recursive queries, JSON, sequences, synonyms, user types, table parameters, INSTEAD OF triggers, computed columns and filtered indexes.</li>
+      <li>BACKUP DATABASE to a file, which is itself a complete database. KILL and sp_who.</li>
+      <li>Several open results on one connection (MARS), BULK INSERT, sql_variant, the vector type.</li>
+      <li>SQL Server Management Studio connects, and the first ready-made applications ran without a change: Gitea and nopCommerce.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.2.0<small>23 and 24 December 2026</small></h2>
+  <div>
+    <h3>New</h3>
+    <ul>
+      <li>The SQL language and the network protocol of SQL Server: sqlcmd and bcp work.</li>
+      <li>Tables, indexes, joins, transactions with savepoints, temporary tables, long texts up to 1 GB.</li>
+      <li>Procedures, functions, views, triggers, foreign keys, cursors, TRY/CATCH and window functions.</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+      <li><span class="data">Data</span> A load after deleting the end of a table damaged the order of the keys. Only the first builds of 23 December had this.</li>
+      <li><span class="data">Data</span> Two programs could overwrite each other's change in spite of UPDLOCK or SERIALIZABLE.</li>
+    </ul>
+    <h3>Changed</h3>
+    <ul>
+      <li>Files made on 23 December need the setting <code>TATU_CUTLOG=1</code> to open in newer versions. The error message says so.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>0.1.0<small>23 December 2026</small></h2>
+  <div>
+    <p>The first storage engine: tables on disk, a log, recovery after a crash, and the first simulated power cuts.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="./">Back to the first page</a></p>
+    <p>Questions, ideas or a fault you found? Write to <a href="mailto:tatu@tatudb.org">tatu@tatudb.org</a></p>
+    <p>TatuDB is an independent project, not affiliated with Microsoft. SQL Server is a trademark of Microsoft.</p>
+  </div>
+</footer>
+
+</body>
+</html>

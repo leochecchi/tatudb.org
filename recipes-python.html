@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python programs with TatuDB</title>
+<meta name="description" content="Small Python programs that work with TatuDB: pymssql, pandas, SQLAlchemy, Django, Alembic and the Python driver of Microsoft.">
+<meta name="theme-color" content="#1f6f78">
+<link rel="canonical" href="https://tatudb.org/recipes-python.html">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="TatuDB-icon.svg" type="image/svg+xml">
+<style>
+/* Same colors as the first page: they come from the armadillo in the logo */
+:root { --teal: #1f6f78; --deep: #15505a; --shell: #c98b5a; --belly: #e9b98a; --ink: #3b2417; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--deep); }
+body { margin: 0; background: #fff; color: var(--ink); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.015em; line-height: 1.2; margin: 0; text-wrap: balance; }
+p, ul, ol, dl { margin: 0; }
+p + p { margin-top: .5rem; }
+a { color: var(--teal); }
+
+header { background: var(--teal); color: #fff; padding: .75rem 0 .5rem; }
+.home { display: inline-flex; align-items: center; color: #fff; font-size: 1.25rem; font-weight: 800; text-decoration: none; }
+.home:hover span { text-decoration: underline; }
+.logo { display: block; width: 5rem; height: 5rem; margin-left: -.5rem; }
+h1 { font-size: 2rem; margin: .5rem 0 .75rem; }
+.notyet { color: #ffe3c8; font-weight: 600; }
+
+.armor { overflow: hidden; }
+.armor div { margin: 0 -6%; height: 2.25rem; border-bottom: 4px solid var(--ink); border-radius: 0 0 50% 50% / 0 0 100% 100%; position: relative; }
+.armor div + div { margin-top: -1.25rem; }
+.armor div:nth-child(1) { background: var(--teal); z-index: 3; }
+.armor div:nth-child(2) { background: var(--shell); z-index: 2; }
+.armor div:nth-child(3) { background: var(--belly); z-index: 1; }
+
+section { padding: 2.75rem 0 0; }
+main.wrap { padding-bottom: 3.5rem; }
+h2 { font-size: 1.625rem; color: var(--deep); margin-bottom: 1rem; }
+h3 { font-size: 1.125rem; margin-bottom: .25rem; }
+ul { padding-left: 1.2rem; }
+li + li { margin-top: .5rem; }
+li::marker { color: var(--shell); }
+.after { margin-top: 1.5rem; }
+
+.proofs { padding-left: 1.6rem; margin-top: 1.5rem; }
+.proofs li + li { margin-top: 1.5rem; }
+.proofs li::marker { color: var(--deep); font-weight: 800; }
+.found { border-left: 4px solid var(--belly); padding-left: .75rem; }
+.state { display: inline-block; margin-left: .35rem; padding: .1rem .55rem; border-radius: 1rem; font-size: .875rem; letter-spacing: 0; }
+.done { background: #2c6e2f; color: #fff; }
+.running { background: var(--teal); color: #fff; }
+.next { background: #dcecee; color: var(--deep); }
+.waiting { background: #ffe3c8; color: var(--ink); }
+.stopped { background: #9c2f1f; color: #fff; }
+
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--belly); }
+thead th { color: var(--deep); border-bottom: 3px solid var(--shell); }
+th:first-child { width: 5rem; }
+code { font: 600 .95em Consolas, Menlo, monospace; background: #f6ebe0; padding: 0 .3rem; }
+dt { font-weight: 700; }
+dd { margin: 0 0 .8rem; }
+.day { border-left: 4px solid var(--shell); padding: 0 0 1.5rem 1.25rem; }
+.day:last-of-type { padding-bottom: 0; }
+
+footer { background: var(--deep); color: #fff; padding: 1.5rem 0; font-size: .9375rem; }
+footer a { color: #fff; }
+
+@media (min-width: 48rem) {
+  h1 { font-size: 2.5rem; }
+  td:last-child { white-space: nowrap; }
+  section { display: grid; grid-template-columns: 13rem 1fr; column-gap: 2.5rem; padding-top: 3.5rem; }
+  .armor div { height: 3.25rem; }
+  .armor div + div { margin-top: -2rem; }
+}
+/* menu */
+.menu { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+.menu a { color: #fff; font-weight: 600; text-decoration: none; padding: .3rem 0; border-bottom: 3px solid transparent; }
+.menu a:hover, .menu a:focus { border-color: #fff; }
+.menu a[aria-current] { border-color: var(--belly); }
+@media (min-width: 48rem) { header .wrap { position: relative; } .menu { position: absolute; top: 1.2rem; right: 1.5rem; } }
+/* end menu */
+ol { margin-top: .5rem; padding-left: 1.4rem; }
+pre { margin: .5rem 0; padding: .7rem .9rem; background: #f6ebe0; border-left: 4px solid var(--shell); font: .95rem/1.5 Consolas, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.trip { margin-top: 1rem; }
+.trip li { margin-bottom: .5rem; }
+.same { margin: 1rem 0; }
+.same thead th { text-align: right; white-space: normal; }
+.same thead th:first-child { text-align: left; }
+.same tbody td { padding-left: 1rem; font-variant-numeric: tabular-nums; }
+.same thead th:not(:first-child) { padding-right: 0; padding-left: 1rem; }
+@media (max-width: 24rem) { .same { font-size: .75rem; } }
+section ol { padding-left: 1.4rem; }
+section h3 { margin-top: 1.25rem; }
+@media (max-width: 47.99rem) { .same { font-size: .875rem; } .same tbody td, .same thead th:not(:first-child) { padding-left: .5rem; } }
+@media (max-width: 24rem) { .same { font-size: .75rem; } }
+.same tbody th { width: auto; font-weight: 600; }
+.same td { text-align: right; }
+.same thead th:last-child, .same td:last-child { padding-right: 0; }
+ol + p, .same + p { margin-top: .75rem; }
+section h3:first-child { margin-top: 0; }
+/* recipes that open */
+.rec { max-width: 50rem; padding-top: 2.5rem; }
+details { border-bottom: 1px solid var(--belly); }
+details:first-child { border-top: 1px solid var(--belly); }
+summary { cursor: pointer; padding: .9rem 0; }
+summary h2 { display: inline; font-size: 1.375rem; }
+summary span { display: block; padding-left: 1.2rem; }
+summary::marker { color: var(--shell); }
+details > div { padding: 0 0 2rem 1.2rem; }
+details h3, details h3:first-child { margin-top: 1.5rem; }
+details p, details ul, details ol { margin-top: .5rem; }
+.code { white-space: pre; overflow-x: auto; overflow-wrap: normal; font-size: .875rem; }
+@media (max-width: 47.99rem) { details > div, summary span { padding-left: 0; } .code { font-size: .8125rem; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="home" href="./" aria-label="TatuDB, first page"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<rect x="6" y="6" width="244" height="244" rx="52" fill="#1f6f78"/>
+<g transform="translate(14 8) scale(.92)">
+<ellipse cx="132" cy="220" rx="92" ry="11" fill="#15505a"/>
+<!-- tail -->
+<path d="M206 178 q38 -2 34 -40 q-2 -10 -9 -7 q2 28 -30 28z" fill="#c98b5a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"/>
+<path d="M223 172 l-7 -13 M235 156 l-12 -6" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- feet -->
+<g fill="#e9b98a" stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M96 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/><path d="M168 196 h30 v18 q-2 8 -10 8 h-22 q-10 0 -8 -10z"/></g>
+<path d="M95 221v-7M105 221v-7M167 221v-7M177 221v-7" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/>
+<!-- body: a database whose disks are the armor -->
+<g stroke="#3b2417" stroke-width="6">
+<path d="M80 66 v122 a66 24 0 0 0 132 0 v-122z" fill="#c98b5a"/>
+<path d="M80 96 a66 24 0 0 0 132 0 M80 127 a66 24 0 0 0 132 0 M80 158 a66 24 0 0 0 132 0" fill="none"/>
+<ellipse cx="146" cy="66" rx="66" ry="24" fill="#e2ab79"/></g>
+<g stroke="#a56c40" stroke-width="4" stroke-linecap="round" fill="none"><path d="M112 128v12M134 134v12M158 134v12M182 128v12M112 159v12M134 165v12M158 165v12M182 159v12M134 103v12M158 103v12M182 97v12"/></g>
+<circle cx="196" cy="177" r="5" fill="#9be564" stroke="#3b2417" stroke-width="3"/>
+<!-- ears -->
+<g stroke="#3b2417" stroke-width="5" stroke-linejoin="round"><path d="M56 88 q-16 -40 4 -46 q18 2 16 42z" fill="#e9b98a"/><path d="M84 82 q-4 -42 16 -44 q18 8 2 50z" fill="#e9b98a"/></g>
+<!-- head -->
+<path d="M112 108 q0 -34 -36 -32 q-34 2 -40 34 q-4 18 -22 26 q-7 5 -3 12 q4 6 14 5 q30 6 58 -2 q29 -10 29 -43z" fill="#e9b98a" stroke="#3b2417" stroke-width="6" stroke-linejoin="round"/>
+<ellipse cx="14" cy="142" rx="8" ry="7" fill="#3b2417"/>
+<!-- glasses -->
+<g fill="#fff" stroke="#3b2417" stroke-width="5"><circle cx="58" cy="106" r="15"/><circle cx="91" cy="104" r="15"/></g>
+<path d="M73 104 q2 -4 4 0" stroke="#3b2417" stroke-width="5" fill="none"/>
+<circle cx="54" cy="109" r="5.5" fill="#3b2417"/><circle cx="87" cy="107" r="5.5" fill="#3b2417"/>
+<!-- grin -->
+<path d="M36 141 q24 10 46 -8" fill="none" stroke="#3b2417" stroke-width="5" stroke-linecap="round"/>
+<path d="M58 143 l1 9 8 -2 -1 -9z" fill="#fff" stroke="#3b2417" stroke-width="3" stroke-linejoin="round"/>
+</g>
+</svg><span>TatuDB</span></a>
+    <nav class="menu" aria-label="Pages"><a href="download.html">Download</a><a href="status.html">Status</a><a href="tests.html" aria-current="page">Tests</a><a href="changes.html">Changelog</a><a href="query.html">Tatu Query</a><a href="why.html">Why I did it</a></nav>
+    <h1>Python programs with TatuDB</h1>
+    <p class="notyet">Each recipe was tried from zero on Windows 11 and on Linux.</p>
+    <p>Click on a name to open its recipe. Back to <a href="recipes.html" style="color:inherit">all recipes</a></p>
+  </div>
+</header>
+<div class="armor" aria-hidden="true"><div></div><div></div><div></div></div>
+
+<main class="wrap">
+<div class="rec">
+<details id="pymssql">
+<summary><h2>pymssql</h2><span>A small table of music albums, with names like "João Ação", read from TatuDB by Python.</span></summary>
+<div>
+<h3>What you need</h3>
+<ul>
+<li>TatuDB 0.5.6 (the file <code>tatu.exe</code>; on Linux the file <code>tatu</code>)</li>
+<li>Python 3.13 (tried: 3.13.18)</li>
+<li>pymssql 2.6.1 (step 2 installs it)</li>
+</ul>
+<p>Tried from zero on Windows 11 (Python 3.13.17) and on Linux (Ubuntu 24.04, Python 3.13.18).</p>
+<p><strong>On Linux:</strong> type <code>./tatu</code> instead of <code>tatu</code>, <code>python3 -m venv venv</code> instead of <code>python -m venv venv</code>, and <code>. venv/bin/activate</code> instead of <code>venv\Scripts\activate</code>. All other commands are the same.</p>
+<h3>1. Start TatuDB</h3>
+<p>Open a command window (cmd). This is window 1. Make a new folder:</p>
+<pre>mkdir TatuPymssql
+cd TatuPymssql</pre>
+<p>Copy <code>tatu.exe</code> into this new folder. Then, in window 1:</p>
+<pre>tatu create Shop.tat
+tatu login Shop.tat sa
+tatu Shop.tat 14330</pre>
+<p>The second command asks for a new password, two times. Use at least 8 letters and numbers, and no other signs. You see only stars while you type. The third command keeps running. Leave window 1 open. If Windows asks about the firewall, you can answer Cancel, because this recipe stays on your own computer.</p>
+<h3>2. Install the Python parts</h3>
+<p>Open a second command window in the same place where you started. This is window 2:</p>
+<pre>cd TatuPymssql
+python -m venv venv
+venv\Scripts\activate
+pip install pymssql==2.6.1</pre>
+<h3>3. Make the example</h3>
+<p>Make the file <code>shop.py</code> with this text:</p>
+<pre class="code" tabindex="0">import pymssql
+
+con = pymssql.connect(server="localhost", port=14330, user="sa",
+                      password="YOUR_PASSWORD", database="Shop")
+cur = con.cursor()
+
+# 1. Two tables
+cur.execute("DROP TABLE IF EXISTS Album")
+cur.execute("DROP TABLE IF EXISTS Artist")
+cur.execute("""CREATE TABLE Artist (
+    ArtistId int IDENTITY(1,1) PRIMARY KEY, Name nvarchar(60) NOT NULL)""")
+cur.execute("""CREATE TABLE Album (
+    AlbumId int IDENTITY(1,1) PRIMARY KEY, Title nvarchar(80) NOT NULL,
+    Price decimal(8,2) NOT NULL,
+    ArtistId int NOT NULL REFERENCES Artist(ArtistId))""")
+
+# 2. Rows with accents
+cur.executemany("INSERT INTO Artist (Name) VALUES (%s)",
+                [("João Ação",), ("Zoë Müller",)])
+cur.executemany("INSERT INTO Album (Title, Price, ArtistId) VALUES (%s, %s, %s)",
+                [("Canção do Mar", "29.90", 1), ("São Paulo à Noite", "35.00", 1),
+                 ("Grüße", "19.50", 2)])
+# 3. Change one price, then keep everything
+cur.execute("UPDATE Album SET Price = Price + 5 WHERE Title = %s", ("Grüße",))
+con.commit()
+
+# 4. Delete all albums, then take it back
+cur.execute("DELETE FROM Album")
+print("Albums deleted:", cur.rowcount)
+con.rollback()
+
+# 5. Read both tables together
+cur.execute("""SELECT r.Name, a.Title, a.Price FROM Album a
+               JOIN Artist r ON r.ArtistId = a.ArtistId ORDER BY a.AlbumId""")
+for name, title, price in cur:
+    print(f"{name:&lt;12}{title:&lt;20}{price:&gt;8}")
+con.close()
+print("It worked.")</pre>
+<p>In the file, write your own password where you see YOUR_PASSWORD. Save the file as UTF-8 (Notepad does this by itself).</p>
+<h3>4. Run it</h3>
+<p>In window 2:</p>
+<pre>python shop.py</pre>
+<p>You see exactly this:</p>
+<pre class="code" tabindex="0">Albums deleted: 3
+João Ação   Canção do Mar          29.90
+João Ação   São Paulo à Noite      35.00
+Zoë Müller  Grüße                  24.50
+It worked.</pre>
+<p>You can run it again. The program makes the tables new each time.</p>
+<h3>Last step. Stop TatuDB</h3>
+<p>Press Ctrl+C in window 1. Your data stays in the file <code>Shop.tat</code>. If you do not need it, delete the folder.</p>
+<h3>When something is different</h3>
+<ul>
+<li>"Login failed": the password in the file is not the one that you typed for <code>sa</code>.</li>
+<li>"Unable to connect" or "connection refused": window 1 is closed, or TatuDB is not running in it.</li>
+<li>Strange letters in place of "ção": save the file again as UTF-8.</li>
+</ul>
+</div>
+</details>
+<details id="pandas">
+<summary><h2>pandas</h2><span>A small sales table that pandas wrote to TatuDB, and read back with the totals.</span></summary>
+<div>
+<h3>What you need</h3>
+<ul>
+<li>TatuDB 0.5.6 (the file <code>tatu.exe</code>; on Linux the file <code>tatu</code>)</li>
+<li>Python 3.13 (tried: 3.13.18)</li>
+<li>pandas 3.1.2, SQLAlchemy 2.1.10, pymssql 2.6.1 (step 2 installs them)</li>
+</ul>
+<p>Tried from zero on Windows 11 (Python 3.13.17) and on Linux (Ubuntu 24.04, Python 3.13.18).</p>
+<p><strong>On Linux:</strong> type <code>./tatu</code> instead of <code>tatu</code>, <code>python3 -m venv venv</code> instead of <code>python -m venv venv</code>, and <code>. venv/bin/activate</code> instead of <code>venv\Scripts\activate</code>. All other commands are the same.</p>
+<h3>1. Start TatuDB</h3>
+<p>Open a command window (cmd). This is window 1. Make a new folder:</p>
+<pre>mkdir TatuPandas
+cd TatuPandas</pre>
+<p>Copy <code>tatu.exe</code> into this new folder. Then, in window 1:</p>
+<pre>tatu create Shop.tat
+tatu login Shop.tat sa
+tatu Shop.tat 14330</pre>
+<p>The second command asks for a new password, two times. Use at least 8 letters and numbers, and no other signs. You see only stars while you type. The third command keeps running. Leave window 1 open. If Windows asks about the firewall, you can answer Cancel, because this recipe stays on your own computer.</p>
+<h3>2. Install the Python parts</h3>
+<p>Open a second command window in the same place where you started. This is window 2:</p>
+<pre>cd TatuPandas
+python -m venv venv
+venv\Scripts\activate
+pip install pandas==3.1.2 sqlalchemy==2.1.10 pymssql==2.6.1</pre>
+<h3>3. Make the example</h3>
+<p>Make the file <code>shop.py</code> with this text:</p>
+<pre class="code" tabindex="0">import pandas as pd
+from sqlalchemy import URL, create_engine, text
+
+engine = create_engine(URL.create("mssql+pymssql", username="sa",
+    password="YOUR_PASSWORD", host="localhost", port=14330, database="Shop"))
+
+# 1. Two tables in Python
+products = pd.DataFrame({
+    "ProductId": [1, 2, 3],
+    "Name": ["Café", "Pão de queijo", "Maçã"],
+    "Price": [18.5, 12.0, 7.25]})
+sales = pd.DataFrame({
+    "SaleDate": pd.to_datetime(["2026-12-01", "2026-12-01", "2026-12-02", "2026-12-03"]),
+    "ProductId": [1, 2, 1, 3],
+    "Quantity": [2, 10, 1, 4]})
+
+# 2. Write them to the database (pandas makes the tables)
+products.to_sql("Product", engine, if_exists="replace", index=False)
+sales.to_sql("Sale", engine, if_exists="replace", index=False)
+
+# 3. Change one price and keep it
+with engine.begin() as con:
+    con.execute(text("UPDATE Product SET Price = 8 WHERE Name = :n"), {"n": "Maçã"})
+
+# 4. Delete all sales, then take it back
+with engine.connect() as con:
+    gone = con.execute(text("DELETE FROM Sale")).rowcount
+    print("Sales deleted:", gone)
+    con.rollback()
+
+# 5. Read both tables together into pandas
+print(pd.read_sql("""
+    SELECT p.Name, SUM(s.Quantity) AS Pieces, SUM(s.Quantity * p.Price) AS Total
+    FROM Sale s JOIN Product p ON p.ProductId = s.ProductId
+    GROUP BY p.Name ORDER BY Total DESC""", engine).to_string(index=False))
+print("It worked.")</pre>
+<p>In the file, write your own password where you see YOUR_PASSWORD. Save the file as UTF-8 (Notepad does this by itself).</p>
+<h3>4. Run it</h3>
+<p>In window 2:</p>
+<pre>python shop.py</pre>
+<p>You see exactly this:</p>
+<pre class="code" tabindex="0">Sales deleted: 4
+         Name  Pieces  Total
+Pão de queijo      10  120.0
+         Café       3   55.5
+         Maçã       4   32.0
+It worked.</pre>
+<p>You can run it again. The program makes the tables new each time.</p>
+<h3>Last step. Stop TatuDB</h3>
+<p>Press Ctrl+C in window 1. Your data stays in the file <code>Shop.tat</code>. If you do not need it, delete the folder.</p>
+<h3>When something is different</h3>
+<ul>
+<li>"Login failed": the password in the file is not the one that you typed for <code>sa</code>.</li>
+<li>"Unable to connect" or "connection refused": window 1 is closed, or TatuDB is not running in it.</li>
+<li>Strange letters in place of "ção": save the file again as UTF-8.</li>
+</ul>
+</div>
+</details>
+<details id="sqlalchemy">
+<summary><h2>SQLAlchemy</h2><span>A small table of music albums. You write only Python classes. SQLAlchemy writes the SQL for TatuDB.</span></summary>
+<div>
+<h3>What you need</h3>
+<ul>
+<li>TatuDB 0.5.6 (the file <code>tatu.exe</code>; on Linux the file <code>tatu</code>)</li>
+<li>Python 3.13 (tried: 3.13.18)</li>
+<li>SQLAlchemy 2.1.10, pymssql 2.6.1 (step 2 installs them)</li>
+</ul>
+<p>Tried from zero on Windows 11 (Python 3.13.17) and on Linux (Ubuntu 24.04, Python 3.13.18).</p>
+<p><strong>On Linux:</strong> type <code>./tatu</code> instead of <code>tatu</code>, <code>python3 -m venv venv</code> instead of <code>python -m venv venv</code>, and <code>. venv/bin/activate</code> instead of <code>venv\Scripts\activate</code>. All other commands are the same.</p>
+<h3>1. Start TatuDB</h3>
+<p>Open a command window (cmd). This is window 1. Make a new folder:</p>
+<pre>mkdir TatuSqlalchemy
+cd TatuSqlalchemy</pre>
+<p>Copy <code>tatu.exe</code> into this new folder. Then, in window 1:</p>
+<pre>tatu create Shop.tat
+tatu login Shop.tat sa
+tatu Shop.tat 14330</pre>
+<p>The second command asks for a new password, two times. Use at least 8 letters and numbers, and no other signs. You see only stars while you type. The third command keeps running. Leave window 1 open. If Windows asks about the firewall, you can answer Cancel, because this recipe stays on your own computer.</p>
+<h3>2. Install the Python parts</h3>
+<p>Open a second command window in the same place where you started. This is window 2:</p>
+<pre>cd TatuSqlalchemy
+python -m venv venv
+venv\Scripts\activate
+pip install sqlalchemy==2.1.10 pymssql==2.6.1</pre>
+<h3>3. Make the example</h3>
+<p>Make the file <code>shop.py</code> with this text:</p>
+<pre class="code" tabindex="0">from decimal import Decimal
+from sqlalchemy import URL, ForeignKey, Numeric, Unicode, create_engine, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
+
+engine = create_engine(URL.create("mssql+pymssql", username="sa",
+    password="YOUR_PASSWORD", host="localhost", port=14330, database="Shop"))
+
+class Base(DeclarativeBase): pass
+
+class Artist(Base):
+    __tablename__ = "Artist"
+    ArtistId: Mapped[int] = mapped_column(primary_key=True)
+    Name: Mapped[str] = mapped_column(Unicode(60))
+    Albums: Mapped[list["Album"]] = relationship(back_populates="Artist")
+
+class Album(Base):
+    __tablename__ = "Album"
+    AlbumId: Mapped[int] = mapped_column(primary_key=True)
+    Title: Mapped[str] = mapped_column(Unicode(80))
+    Price: Mapped[Decimal] = mapped_column(Numeric(8, 2))
+    ArtistId: Mapped[int] = mapped_column(ForeignKey("Artist.ArtistId"))
+    Artist: Mapped["Artist"] = relationship(back_populates="Albums")
+
+Base.metadata.drop_all(engine)
+Base.metadata.create_all(engine)                # makes the two tables
+
+with Session(engine) as s:
+    s.add(Artist(Name="João Ação", Albums=[
+        Album(Title="Canção do Mar", Price=Decimal("29.90")),
+        Album(Title="São Paulo à Noite", Price=Decimal("35.00"))]))
+    s.add(Artist(Name="Zoë Müller", Albums=[Album(Title="Grüße", Price=Decimal("19.50"))]))
+    s.commit()                                  # keep the rows
+    s.scalars(select(Album).where(Album.Title == "Grüße")).one().Price += 5
+    s.commit()                                  # keep the new price
+    for album in s.scalars(select(Album)):
+        s.delete(album)
+    s.flush()                                   # the albums are deleted ...
+    print("Albums now:", len(s.scalars(select(Album)).all()))
+    s.rollback()                                # ... and we take it back
+    for a in s.scalars(select(Album).join(Album.Artist).order_by(Album.AlbumId)):
+        print(f"{a.Artist.Name:&lt;12}{a.Title:&lt;20}{a.Price:&gt;8}")
+print("It worked.")</pre>
+<p>In the file, write your own password where you see YOUR_PASSWORD. Save the file as UTF-8 (Notepad does this by itself).</p>
+<h3>4. Run it</h3>
+<p>In window 2:</p>
+<pre>python shop.py</pre>
+<p>You see exactly this:</p>
+<pre class="code" tabindex="0">Albums now: 0
+João Ação   Canção do Mar          29.90
+João Ação   São Paulo à Noite      35.00
+Zoë Müller  Grüße                  24.50
+It worked.</pre>
+<p>You can run it again. The program makes the tables new each time.</p>
+<h3>Last step. Stop TatuDB</h3>
+<p>Press Ctrl+C in window 1. Your data stays in the file <code>Shop.tat</code>. If you do not need it, delete the folder.</p>
+<h3>When something is different</h3>
+<ul>
+<li>"Login failed": the password in the file is not the one that you typed for <code>sa</code>.</li>
+<li>"Unable to connect" or "connection refused": window 1 is closed, or TatuDB is not running in it.</li>
+<li>Strange letters in place of "ção": save the file again as UTF-8.</li>
+</ul>
+</div>
+</details>
+<details id="django">
+<summary><h2>Django</h2><span>Django makes all its tables in TatuDB, and a small program prints music albums from them.</span></summary>
+<div>
+<h3>What you need</h3>
+<ul>
+<li>TatuDB 0.5.6 (the file <code>tatu.exe</code>; on Linux the file <code>tatu</code>)</li>
+<li>Python 3.13 (tried: 3.13.18)</li>
+<li>Django 6.1.4, mssql-django 2.0.0, mssql-python 1.20.0, pyodbc 5.5.0 (step 2 installs them)</li>
+<li>You do not need to install the ODBC driver of Microsoft. It comes inside mssql-python.</li>
+</ul>
+<p>Tried from zero on Windows 11 (Python 3.13.17) and on Linux (Ubuntu 24.04, Python 3.13.18).</p>
+<p><strong>On Linux:</strong> type <code>./tatu</code> instead of <code>tatu</code>, <code>python3 -m venv venv</code> instead of <code>python -m venv venv</code>, and <code>. venv/bin/activate</code> instead of <code>venv\Scripts\activate</code>. Before step 2, install one small system package: <code>sudo apt install unixodbc</code>. The driver also needs the system packages libltdl7, libkrb5-3 and libgssapi-krb5-2. They were already there in the trial. All other commands are the same.</p>
+<h3>1. Start TatuDB</h3>
+<p>Open a command window (cmd). This is window 1. Make a new folder:</p>
+<pre>mkdir TatuDjango
+cd TatuDjango</pre>
+<p>Copy <code>tatu.exe</code> into this new folder. Then, in window 1:</p>
+<pre>tatu create Shop.tat
+tatu login Shop.tat sa
+tatu Shop.tat 14330</pre>
+<p>The second command asks for a new password, two times. Use at least 8 letters and numbers, and no other signs. You see only stars while you type. The third command keeps running. Leave window 1 open. If Windows asks about the firewall, you can answer Cancel, because this recipe stays on your own computer.</p>
+<h3>2. Install the Python parts</h3>
+<p>Open a second command window in the same place where you started. This is window 2:</p>
+<pre>cd TatuDjango
+python -m venv venv
+venv\Scripts\activate
+pip install django==6.1.4 mssql-django==2.0.0 mssql-python==1.20.0 pyodbc==5.5.0</pre>
+<h3>3. Make the Django project</h3>
+<p>In window 2 (the dot at the end of the first line is part of it):</p>
+<pre>django-admin startproject shop .
+python manage.py startapp music</pre>
+<p>At the end of the file <code>shop\settings.py</code> add these lines:</p>
+<pre class="code" tabindex="0">INSTALLED_APPS += ["music"]
+DATABASES = {"default": {
+    "ENGINE": "mssql", "HOST": "localhost", "PORT": "14330", "NAME": "Shop",
+    "USER": "sa", "PASSWORD": "YOUR_PASSWORD",
+    "OPTIONS": {"python_driver": "mssql_python",
+                "extra_params": "TrustServerCertificate=yes"}}}</pre>
+<p>In the file, write your own password where you see YOUR_PASSWORD. Save the file as UTF-8 (Notepad does this by itself).</p>
+<p>Open the file <code>music\models.py</code>, delete all the text in it, and write this text:</p>
+<pre class="code" tabindex="0">from django.db import models
+
+class Artist(models.Model):
+    name = models.CharField(max_length=60)
+
+class Album(models.Model):
+    title = models.CharField(max_length=80)
+    price = models.DecimalField(max_digits=8, decimal_places=2)
+    artist = models.ForeignKey(Artist, on_delete=models.CASCADE)</pre>
+<p>Make the file <code>try_it.py</code> with this text:</p>
+<pre class="code" tabindex="0">import os, django
+os.environ["DJANGO_SETTINGS_MODULE"] = "shop.settings"
+django.setup()
+from decimal import Decimal
+from django.db import transaction
+from django.db.models import F
+from music.models import Album, Artist
+
+Artist.objects.all().delete()                       # start empty
+joao = Artist.objects.create(name="João Ação")
+zoe = Artist.objects.create(name="Zoë Müller")
+Album.objects.create(title="Canção do Mar", price=Decimal("29.90"), artist=joao)
+Album.objects.create(title="São Paulo à Noite", price=Decimal("35.00"), artist=joao)
+Album.objects.create(title="Grüße", price=Decimal("19.50"), artist=zoe)
+Album.objects.filter(title="Grüße").update(price=F("price") + 5)
+
+with transaction.atomic():
+    Album.objects.all().delete()                    # delete all albums ...
+    print("Albums now:", Album.objects.count())
+    transaction.set_rollback(True)                  # ... and take it back
+
+for a in Album.objects.select_related("artist").order_by("id"):
+    print(f"{a.artist.name:&lt;12}{a.title:&lt;20}{a.price:&gt;8}")
+print("It worked.")</pre>
+<h3>4. Let Django make the tables</h3>
+<p>In window 2:</p>
+<pre>python manage.py makemigrations music
+python manage.py migrate</pre>
+<p>You see a list of lines that end with OK. The last line is:</p>
+<pre>  Applying sessions.0001_initial... OK</pre>
+<h3>5. Run the example</h3>
+<p>In window 2:</p>
+<pre>python try_it.py</pre>
+<p>You see exactly this:</p>
+<pre class="code" tabindex="0">Albums now: 0
+João Ação   Canção do Mar          29.90
+João Ação   São Paulo à Noite      35.00
+Zoë Müller  Grüße                  24.50
+It worked.</pre>
+<p>You can run <code>try_it.py</code> again. It starts empty each time.</p>
+<h3>Last step. Stop TatuDB</h3>
+<p>Press Ctrl+C in window 1. Your data stays in the file <code>Shop.tat</code>. If you do not need it, delete the folder.</p>
+<h3>When something is different</h3>
+<ul>
+<li>"Login failed": the password in <code>settings.py</code> is not the one that you typed for <code>sa</code>.</li>
+<li>"Client unable to establish connection": window 1 is closed, or TatuDB is not running in it.</li>
+<li>"Error loading pyodbc module: libodbc.so.2" (only Linux): the package unixodbc is not installed.</li>
+</ul>
+</div>
+</details>
+<details id="alembic">
+<summary><h2>Alembic</h2><span>Alembic makes two tables in TatuDB, adds a column later, takes the column away again, and your rows stay.</span></summary>
+<div>
+<h3>What you need</h3>
+<ul>
+<li>TatuDB 0.5.6 (the file <code>tatu.exe</code>; on Linux the file <code>tatu</code>)</li>
+<li>Python 3.13 (tried: 3.13.18)</li>
+<li>Alembic 1.20.1, SQLAlchemy 2.1.10, pymssql 2.6.1 (step 2 installs them)</li>
+</ul>
+<p>Tried from zero on Windows 11 (Python 3.13.17) and on Linux (Ubuntu 24.04, Python 3.13.18).</p>
+<p><strong>On Linux:</strong> type <code>./tatu</code> instead of <code>tatu</code>, <code>python3 -m venv venv</code> instead of <code>python -m venv venv</code>, and <code>. venv/bin/activate</code> instead of <code>venv\Scripts\activate</code>. All other commands are the same.</p>
+<h3>1. Start TatuDB</h3>
+<p>Open a command window (cmd). This is window 1. Make a new folder:</p>
+<pre>mkdir TatuAlembic
+cd TatuAlembic</pre>
+<p>Copy <code>tatu.exe</code> into this new folder. Then, in window 1:</p>
+<pre>tatu create Shop.tat
+tatu login Shop.tat sa
+tatu Shop.tat 14330</pre>
+<p>The second command asks for a new password, two times. Use at least 8 letters and numbers, and no other signs. You see only stars while you type. The third command keeps running. Leave window 1 open. If Windows asks about the firewall, you can answer Cancel, because this recipe stays on your own computer.</p>
+<h3>2. Install the Python parts</h3>
+<p>Open a second command window in the same place where you started. This is window 2:</p>
+<pre>cd TatuAlembic
+python -m venv venv
+venv\Scripts\activate
+pip install alembic==1.20.1 sqlalchemy==2.1.10 pymssql==2.6.1</pre>
+<h3>3. Make the example</h3>
+<p>Make the file <code>shop.py</code> with this text:</p>
+<pre class="code" tabindex="0">from sqlalchemy import URL, ForeignKey, Numeric, Unicode, create_engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+engine = create_engine(URL.create("mssql+pymssql", username="sa",
+    password="YOUR_PASSWORD", host="localhost", port=14330, database="Shop"))
+
+class Base(DeclarativeBase): pass
+
+class Artist(Base):
+    __tablename__ = "Artist"
+    ArtistId: Mapped[int] = mapped_column(primary_key=True)
+    Name: Mapped[str] = mapped_column(Unicode(60))
+
+class Album(Base):
+    __tablename__ = "Album"
+    AlbumId: Mapped[int] = mapped_column(primary_key=True)
+    Title: Mapped[str] = mapped_column(Unicode(80))
+    ArtistId: Mapped[int] = mapped_column(ForeignKey("Artist.ArtistId"))
+    # the price comes later</pre>
+<p>In the file, write your own password where you see YOUR_PASSWORD. Save the file as UTF-8 (Notepad does this by itself).</p>
+<p>Make the file <code>look.py</code> with this text:</p>
+<pre class="code" tabindex="0">from sqlalchemy import inspect, text
+from shop import engine
+
+with engine.connect() as con:
+    if con.scalar(text("SELECT COUNT(*) FROM Artist")) == 0:      # only the first time
+        con.execute(text("INSERT INTO Artist (Name) VALUES (N'João Ação')"))
+        con.execute(text("INSERT INTO Album (Title, ArtistId) VALUES (N'Canção', 1)"))
+        con.execute(text("UPDATE Album SET Title = N'Canção do Mar' WHERE AlbumId = 1"))
+        con.commit()
+    con.execute(text("DELETE FROM Album"))                        # delete ...
+    con.rollback()                                                # ... and take it back
+    print("Columns of Album:", *[c["name"] for c in inspect(con).get_columns("Album")])
+    for row in con.execute(text("""SELECT r.Name, a.Title FROM Album a
+                                   JOIN Artist r ON r.ArtistId = a.ArtistId""")):
+        print(*row, sep=" | ")</pre>
+<p>In window 2:</p>
+<pre>alembic init migrations</pre>
+<p>Open the file <code>migrations\env.py</code>, delete all the text in it, and write this text:</p>
+<pre class="code" tabindex="0">from alembic import context
+from shop import Base, engine
+
+with engine.connect() as connection:
+    context.configure(connection=connection, target_metadata=Base.metadata)
+    with context.begin_transaction():
+        context.run_migrations()</pre>
+<h3>4. Make the two tables</h3>
+<p>In window 2:</p>
+<pre>alembic revision --autogenerate -m "first tables"
+alembic upgrade head
+python look.py</pre>
+<p>The last command prints exactly this:</p>
+<pre class="code" tabindex="0">Columns of Album: AlbumId Title ArtistId
+João Ação | Canção do Mar</pre>
+<h3>5. Add a column</h3>
+<p>In <code>shop.py</code> change this line:</p>
+<pre class="code" tabindex="0">    # the price comes later</pre>
+<p>to this line:</p>
+<pre class="code" tabindex="0">    Price: Mapped[float | None] = mapped_column(Numeric(8, 2))</pre>
+<h3>6. Bring the new column to the database</h3>
+<p>In window 2:</p>
+<pre>alembic revision --autogenerate -m "add price"
+alembic upgrade head
+python look.py</pre>
+<p>The last command prints exactly this. Price is new:</p>
+<pre class="code" tabindex="0">Columns of Album: AlbumId Title ArtistId Price
+João Ação | Canção do Mar</pre>
+<h3>7. Take the last change back</h3>
+<p>In window 2:</p>
+<pre>alembic downgrade -1
+python look.py</pre>
+<p>The last command prints exactly this. Price is gone, the row is still there. It worked:</p>
+<pre class="code" tabindex="0">Columns of Album: AlbumId Title ArtistId
+João Ação | Canção do Mar</pre>
+<h3>Last step. Stop TatuDB</h3>
+<p>Press Ctrl+C in window 1. Your data stays in the file <code>Shop.tat</code>. If you do not need it, delete the folder.</p>
+<h3>When something is different</h3>
+<ul>
+<li>"Login failed": the password in the file is not the one that you typed for <code>sa</code>.</li>
+<li>"Unable to connect" or "connection refused": window 1 is closed, or TatuDB is not running in it.</li>
+<li>"Target database is not up to date": type <code>alembic upgrade head</code> first.</li>
+</ul>
+</div>
+</details>
+<details id="mssql-python">
+<summary><h2>mssql-python, the driver of Microsoft</h2><span>A small table of music albums, read from TatuDB with Microsoft's own Python driver.</span></summary>
+<div>
+<h3>What you need</h3>
+<ul>
+<li>TatuDB 0.5.6 (the file <code>tatu.exe</code>; on Linux the file <code>tatu</code>)</li>
+<li>Python 3.13 (tried: 3.13.18)</li>
+<li>mssql-python 1.20.0 (step 2 installs it, with its ODBC driver inside)</li>
+</ul>
+<p>Tried from zero on Windows 11 (Python 3.13.17) and on Linux (Ubuntu 24.04, Python 3.13.18).</p>
+<p><strong>On Linux:</strong> type <code>./tatu</code> instead of <code>tatu</code>, <code>python3 -m venv venv</code> instead of <code>python -m venv venv</code>, and <code>. venv/bin/activate</code> instead of <code>venv\Scripts\activate</code>. The driver also needs the system packages libltdl7, libkrb5-3 and libgssapi-krb5-2. They were already there in the trial. All other commands are the same.</p>
+<h3>1. Start TatuDB</h3>
+<p>Open a command window (cmd). This is window 1. Make a new folder:</p>
+<pre>mkdir TatuMssqlpython
+cd TatuMssqlpython</pre>
+<p>Copy <code>tatu.exe</code> into this new folder. Then, in window 1:</p>
+<pre>tatu create Shop.tat
+tatu login Shop.tat sa
+tatu Shop.tat 14330</pre>
+<p>The second command asks for a new password, two times. Use at least 8 letters and numbers, and no other signs. You see only stars while you type. The third command keeps running. Leave window 1 open. If Windows asks about the firewall, you can answer Cancel, because this recipe stays on your own computer.</p>
+<h3>2. Install the Python parts</h3>
+<p>Open a second command window in the same place where you started. This is window 2:</p>
+<pre>cd TatuMssqlpython
+python -m venv venv
+venv\Scripts\activate
+pip install mssql-python==1.20.0</pre>
+<h3>3. Make the example</h3>
+<p>Make the file <code>shop.py</code> with this text:</p>
+<pre class="code" tabindex="0">import mssql_python
+
+con = mssql_python.connect("Server=localhost,14330;Database=Shop;UID=sa;"
+                           "PWD=YOUR_PASSWORD;TrustServerCertificate=yes")
+cur = con.cursor()
+
+# 1. Two tables
+cur.execute("DROP TABLE IF EXISTS Album")
+cur.execute("DROP TABLE IF EXISTS Artist")
+cur.execute("""CREATE TABLE Artist (
+    ArtistId int IDENTITY(1,1) PRIMARY KEY, Name nvarchar(60) NOT NULL)""")
+cur.execute("""CREATE TABLE Album (
+    AlbumId int IDENTITY(1,1) PRIMARY KEY, Title nvarchar(80) NOT NULL,
+    Price decimal(8,2) NOT NULL,
+    ArtistId int NOT NULL REFERENCES Artist(ArtistId))""")
+
+# 2. Rows with accents
+cur.executemany("INSERT INTO Artist (Name) VALUES (?)",
+                [("João Ação",), ("Zoë Müller",)])
+cur.executemany("INSERT INTO Album (Title, Price, ArtistId) VALUES (?, ?, ?)",
+                [("Canção do Mar", "29.90", 1), ("São Paulo à Noite", "35.00", 1),
+                 ("Grüße", "19.50", 2)])
+# 3. Change one price, then keep everything
+cur.execute("UPDATE Album SET Price = Price + 5 WHERE Title = ?", ("Grüße",))
+con.commit()
+
+# 4. Delete all albums, then take it back
+cur.execute("DELETE FROM Album")
+print("Albums deleted:", cur.rowcount)
+con.rollback()
+
+# 5. Read both tables together
+cur.execute("""SELECT r.Name, a.Title, a.Price FROM Album a
+               JOIN Artist r ON r.ArtistId = a.ArtistId ORDER BY a.AlbumId""")
+for name, title, price in cur:
+    print(f"{name:&lt;12}{title:&lt;20}{price:&gt;8}")
+con.close()
+print("It worked.")</pre>
+<p>In the file, write your own password where you see YOUR_PASSWORD. Save the file as UTF-8 (Notepad does this by itself).</p>
+<h3>4. Run it</h3>
+<p>In window 2:</p>
+<pre>python shop.py</pre>
+<p>You see exactly this:</p>
+<pre class="code" tabindex="0">Albums deleted: 3
+João Ação   Canção do Mar          29.90
+João Ação   São Paulo à Noite      35.00
+Zoë Müller  Grüße                  24.50
+It worked.</pre>
+<p>You can run it again. The program makes the tables new each time.</p>
+<h3>Last step. Stop TatuDB</h3>
+<p>Press Ctrl+C in window 1. Your data stays in the file <code>Shop.tat</code>. If you do not need it, delete the folder.</p>
+<h3>When something is different</h3>
+<ul>
+<li>"Login failed": the password in the file is not the one that you typed for <code>sa</code>.</li>
+<li>"Client unable to establish connection": window 1 is closed, or TatuDB is not running in it.</li>
+<li>Strange letters in place of "ção": save the file again as UTF-8.</li>
+</ul>
+</div>
+</details>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="recipes.html">All recipes</a></p>
+    <p>Questions, ideas or a fault you found? Write to <a href="mailto:tatu@tatudb.org">tatu@tatudb.org</a></p>
+    <p>TatuDB is an independent project, not affiliated with Microsoft. SQL Server is a trademark of Microsoft.</p>
+  </div>
+</footer>
+
+</body>
+</html>
